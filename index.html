@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MachineGunGames</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --header-bg: rgba(12, 12, 14, 0.9);
+      --bg-panel: #131317;
+      --bg-card: #17171c;
+      --bg-hover: #1e1e24;
+      --border: #26262e;
+      --border-light: #383844;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --text: #f4f4f6;
+      --text-dim: #9e9ea9;
+      --text-muted: #666673;
+      --tag-bg: rgba(255, 255, 255, 0.05);
+      --stripe-1: #121216;
+      --stripe-2: #16161c;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --mono: 'Consolas', 'Courier New', monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --header-bg: rgba(245, 245, 247, 0.9);
+      --bg-panel: #ebebf0;
+      --bg-card: #ffffff;
+      --bg-hover: #f0f0f5;
+      --border: #dcdce2;
+      --border-light: #c4c4ce;
+      --accent: #d91640;
+      --accent-hover: #b81034;
+      --text: #141418;
+      --text-dim: #52525e;
+      --text-muted: #848492;
+      --tag-bg: rgba(0, 0, 0, 0.05);
+      --stripe-1: #ededf2;
+      --stripe-2: #e4e4eb;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .logo span {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .nav {
+      display: flex;
+      gap: 24px;
+    }
+
+    .nav button {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--sans);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 20px 0;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .nav button:hover {
+      color: var(--text);
+    }
+
+    .nav button.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav button.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-theme, .btn-dev-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 7px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-theme:hover, .btn-dev-badge:hover {
+      border-color: var(--border-light);
+      color: var(--text);
+    }
+
+    .btn-dev-badge {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 48px;
+      align-items: end;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      color: var(--text-dim);
+      font-size: 1rem;
+      max-width: 520px;
+    }
+
+    .studio-meta {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-row:first-child {
+      padding-top: 0;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .meta-val {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      padding: 40px 0 80px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-filter {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      width: 240px;
+      font-family: var(--sans);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--border-light);
+    }
+
+    /* Game Cards */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 24px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .game-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .cover-box {
+      aspect-ratio: 16 / 9;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--stripe-1),
+        var(--stripe-1) 10px,
+        var(--stripe-2) 10px,
+        var(--stripe-2) 20px
+      );
+    }
+
+    .ph-code {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .ph-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-ver {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      background: var(--tag-bg);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .card-desc {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-light);
+      background: var(--bg-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.1);
+      border-color: var(--accent);
+    }
+
+    /* Hidden Host Upload Panel (visible only after #dev auth) */
+    .host-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .host-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .host-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-family: var(--sans);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .file-input-wrap {
+      border: 1px dashed var(--border-light);
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: block;
+    }
+
+    .file-input-wrap:hover {
+      border-color: var(--accent);
+    }
+
+    /* Plugins List */
+    .plugin-list {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .plugin-row {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .plugin-row:last-child {
+      border-bottom: none;
+    }
+
+    .plugin-title {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .plugin-title span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+
+    .plugin-desc {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      max-width: 680px;
+    }
+
+    /* About */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 32px;
+    }
+
+    .about-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 28px;
+    }
+
+    .about-block h2 {
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+    }
+
+    .about-block p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .team-member {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-member:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .team-member h4 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .team-member span {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* Modals (Details & Hidden Dev Auth) */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 200;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-win {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-content {
+      padding: 22px;
+    }
+
+    .modal-content p {
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+    }
+
+    .specs div span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      background: var(--bg-panel);
+      border: none;
+      color: var(--text-dim);
+      padding: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .status-line {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-top: 10px;
+      color: var(--accent);
+      min-height: 18px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 780px) {
+      .hero-layout, .about-grid, .form-row, .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        height: auto;
+        padding: 12px 0;
+        flex-wrap: wrap;
+      }
+      .nav button {
+        padding: 8px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="logo" onclick="setTab('games')">
+      <span class="logo-mark"></span>
+      MachineGun<span>Games</span>
+    </div>
+
+    <nav class="nav">
+      <button class="active" id="tab-games" onclick="setTab('games')">Игры</button>
+      <button id="tab-plugins" onclick="setTab('plugins')">Плагины</button>
+      <button id="tab-about" onclick="setTab('about')">Студия</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-theme" id="themeBtn" onclick="cycleTheme()" title="Переключить режим темы">AUTO</button>
+      <button class="btn-dev-badge hidden" id="devBadgeBtn" onclick="toggleHostPanel()">DEV</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-layout">
+    <div>
+      <span class="kicker">Independent Game Development</span>
+      <h1>Игры и инструменты от MachineGunGames</h1>
+      <p>Официальный архив релизов студии. Прямая загрузка актуальных сборок для Windows и Android без сторонних площадок и ожидания.</p>
+    </div>
+
+    <div class="studio-meta">
+      <div class="meta-row">
+        <span class="meta-label">LEAD DEV</span>
+        <span class="meta-val">DaWrench</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">CO-DEV</span>
+        <span class="meta-val">9jekaplay9</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">ENGINE</span>
+        <span class="meta-val">RPG Maker MZ</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">RELEASES</span>
+        <span class="meta-val" id="releaseCounter">3 проекта</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- Скрытая панель загрузки билдов (видна только авторизованным Dawrench / 9jekaplay9) -->
+  <div id="hostPanel" class="host-panel hidden">
+    <div class="host-header">
+      <h3 id="hostWelcome">HOST // Загрузка нового релиза</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="logoutDev()">Выйти</button>
+        <button class="modal-close" onclick="toggleHostPanel()">&times;</button>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <input type="text" id="fTitle" placeholder="Название игры" />
+        <input type="text" id="fVer" placeholder="Версия (v1.0)" value="v1.0" />
+        <input type="text" id="fPlat" placeholder="Платформа (Windows)" value="Windows" />
+      </div>
+      <div class="form-row-2">
+        <select id="fCat">
+          <option value="quest">Жанр: Квест</option>
+          <option value="horror">Жанр: Хоррор / Юмор</option>
+          <option value="action">Жанр: Экшен</option>
+        </select>
+        <input type="text" id="fTags" placeholder="Теги через запятую (RPG Maker MZ, Windows)" />
+      </div>
+      <textarea id="fDesc" rows="3" placeholder="Описание игры..."></textarea>
+
+      <div class="form-row-2">
+        <label class="file-input-wrap">
+          <input type="file" id="fZip" accept=".zip,.rar,.7z,.exe,.apk" style="display:none" onchange="onFilePick('fZip', 'zipName')" />
+          <span id="zipName">Выбрать архив игры (.zip / .apk)</span>
+        </label>
+        <label class="file-input-wrap">
+          <input type="file" id="fImg" accept="image/*" style="display:none" onchange="onFilePick('fImg', 'imgName')" />
+          <span id="imgName">Выбрать обложку 16:9 (необязательно)</span>
+        </label>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="btn-primary" id="publishBtn" onclick="publishBuild()">Опубликовать билд</button>
+      </div>
+      <div id="uploadStatus" class="status-line"></div>
+    </div>
+  </div>
+
+  <!-- Игры -->
+  <section id="view-games">
+    <div class="controls">
+      <div class="tabs-filter">
+        <button class="filter-btn active" onclick="setFilter('all', this)">Все</button>
+        <button class="filter-btn" onclick="setFilter('horror', this)">Хоррор / Юмор</button>
+        <button class="filter-btn" onclick="setFilter('quest', this)">Квесты</button>
+        <button class="filter-btn" onclick="setFilter('mobile', this)">Android</button>
+      </div>
+      <input type="text" class="search-input" id="searchBox" placeholder="Поиск по названию..." oninput="renderGames()" />
+    </div>
+
+    <div class="games-grid" id="gamesGrid"></div>
+  </section>
+
+  <!-- Плагины -->
+  <section id="view-plugins" class="hidden">
+    <div class="plugin-list">
+      <div class="plugin-row">
+        <div>
+          <div class="plugin-title">SimpleShooter.js <span>RPG Maker MZ</span></div>
+          <p class="plugin-desc">Боевой плагин для стрельбы на карте в реальном времени по событиям с тегом заметки &lt;gremlin&gt;. Настраивается дистанция, скорость снаряда и анимация попадания.</p>
+        </div>
+        <button class="btn-primary" style="flex: 0 0 auto;" onclick="openModal('SimpleShooter.js', 'v1.0', '18 КБ', 'RPG Maker MZ', 'Файл .JS', 'Официальный плагин от MachineGunGames для реализации стрельбы на карте в RPG Maker MZ.', '')">
+          Скачать .JS
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- О студии -->
+  <section id="view-about" class="hidden">
+    <div class="about-grid">
+      <div class="about-block">
+        <h2>О компании MachineGunGames</h2>
+        <p>MachineGunGames — независимая инди-студия разработки игр, основанная двумя родными братьями. Мы делаем сюжетные квесты, юмористические проекты и собственные инструменты на движке RPG Maker MZ.</p>
+        <p>Этот сайт создан как единый официальный каталог, где все наши проекты и обновления доступны для прямой загрузки без лишних переходов.</p>
+      </div>
+      <div class="about-block">
+        <h2>Разработчики</h2>
+        <div class="team-member">
+          <h4>DaWrench</h4>
+          <span>Ведущий разработчик, код, геймдизайн</span>
+        </div>
+        <div class="team-member">
+          <h4>9jekaplay9</h4>
+          <span>Второй разработчик, сценарии и соавтор</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>MachineGunGames &copy; 2026</div>
+    <div id="timeStatus">Авто-тема по времени суток</div>
+  </div>
+</footer>
+
+<!-- Модальное окно деталей игры -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event, 'modalBg')">
+  <div class="modal-win">
+    <div class="modal-head">
+      <h3 id="mTitle">Название</h3>
+      <button class="modal-close" onclick="document.getElementById('modalBg').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-content">
+      <p id="mDesc"></p>
+      <div class="specs">
+        <div><span>Версия</span><strong id="mVer">v1.0</strong></div>
+        <div><span>Размер</span><strong id="mSize">45 МБ</strong></div>
+        <div><span>Движок</span><strong id="mEngine">RPG Maker MZ</strong></div>
+        <div><span>Платформа</span><strong id="mPlat">Windows</strong></div>
+      </div>
+      <a id="mDownloadLink" class="btn-primary" style="width: 100%;" href="#" download>
+        Скачать архив
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Скрытое окно входа/регистрации только для Dawrench и 9jekaplay9 (открывается по #dev или Ctrl+Shift+L) -->
+<div class="modal-bg" id="authModalBg" onclick="closeModal(event, 'authModalBg')">
+  <div class="modal-win" style="max-width: 420px;">
+    <div class="modal-head">
+      <h3>Доступ разработчиков</h3>
+      <button class="modal-close" onclick="document.getElementById('authModalBg').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="authTabLogin" onclick="switchAuthMode('login')">Вход</button>
+        <button class="auth-tab" id="authTabReg" onclick="switchAuthMode('register')">Регистрация</button>
+      </div>
+
+      <div class="form-grid">
+        <input type="text" id="authNick" placeholder="Ник (Dawrench или 9jekaplay9)" autocomplete="username" />
+        <input type="password" id="authPass" placeholder="Пароль" autocomplete="current-password" />
+        <input type="password" id="authPass2" class="hidden" placeholder="Повторите пароль" autocomplete="new-password" />
+        <button class="btn-primary" id="authSubmitBtn" onclick="submitDevAuth()">Войти</button>
+      </div>
+      <div class="status-line" id="authStatus"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === КОНФИГУРАЦИЯ SUPABASE (ВСТАВЬ СВОИ КЛЮЧИ) ===
+  const SUPABASE_URL = 'https://viwhngrcywwjdyrkwtap.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_RUafMY_MZrnuUWEZ2mnyig_qWOSnN_c';
+  // ==================================================
+
+  const isSupabaseConfigured = !SUPABASE_URL.includes('ТВОЙ_ПРОЕКТ');
+  const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  // Строгий белый список ников разработчиков (регистронезависимая проверка)
+  const ALLOWED_DEVS = {
+    'dawrench': 'DaWrench',
+    '9jekaplay9': '9jekaplay9'
+  };
+
+  let currentDev = JSON.parse(localStorage.getItem('mgg_dev_session') || 'null');
+  let authMode = 'login';
+
+  // === АВТОМАТИЧЕСКАЯ ТЕМА ===
+  let themeMode = localStorage.getItem('mgg_theme_mode') || 'auto';
+
+  function applyTheme() {
+    const hour = new Date().getHours();
+    const isDay = hour >= 7 && hour < 20;
+    const resolved = themeMode === 'auto' ? (isDay ? 'light' : 'dark') : themeMode;
+
+    document.documentElement.setAttribute('data-theme', resolved);
+
+    const btn = document.getElementById('themeBtn');
+    const status = document.getElementById('timeStatus');
+
+    if (themeMode === 'auto') {
+      btn.textContent = isDay ? 'AUTO: DAY' : 'AUTO: NIGHT';
+      status.textContent = isDay ? 'Дневной режим (07:00–20:00)' : 'Ночной режим (20:00–07:00)';
+    } else if (themeMode === 'light') {
+      btn.textContent = 'LIGHT';
+      status.textContent = 'Принудительный дневной режим';
+    } else {
+      btn.textContent = 'DARK';
+      status.textContent = 'Принудительный ночной режим';
+    }
+  }
+
+  function cycleTheme() {
+    const order = ['auto', 'light', 'dark'];
+    themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
+    localStorage.setItem('mgg_theme_mode', themeMode);
+    applyTheme();
+  }
+
+  applyTheme();
+  setInterval(applyTheme, 60000);
+
+  // === СКРЫТЫЙ ДОСТУП РАЗРАБОТЧИКОВ (#dev или Ctrl+Shift+L) ===
+  function checkSecretTrigger() {
+    if (window.location.hash.toLowerCase() === '#dev') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (currentDev) {
+        document.getElementById('hostPanel').classList.remove('hidden');
+      } else {
+        openAuthModal();
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', checkSecretTrigger);
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l' || e.key === 'Д' || e.key === 'д')) {
+      e.preventDefault();
+      if (currentDev) {
+        toggleHostPanel();
+      } else {
+        openAuthModal();
+      }
+    }
+  });
+
+  function openAuthModal() {
+    document.getElementById('authStatus').textContent = '';
+    document.getElementById('authModalBg').style.display = 'grid';
+    document.getElementById('authNick').focus();
+  }
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('authTabReg').classList.toggle('active', mode === 'register');
+    document.getElementById('authPass2').classList.toggle('hidden', mode !== 'register');
+    document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+    document.getElementById('authStatus').textContent = '';
+  }
+
+  async function hashPassword(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str + '_mgg_salt_2026'));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function submitDevAuth() {
+    const rawNick = document.getElementById('authNick').value.trim();
+    const keyNick = rawNick.toLowerCase();
+    const pass = document.getElementById('authPass').value;
+    const pass2 = document.getElementById('authPass2').value;
+    const statusEl = document.getElementById('authStatus');
+
+    // Жёсткая проверка: только Dawrench или 9jekaplay9
+    if (!ALLOWED_DEVS[keyNick]) {
+      statusEl.textContent = 'Доступ запрещён. Разрешены только Dawrench и 9jekaplay9.';
+      return;
+    }
+
+    if (pass.length < 4) {
+      statusEl.textContent = 'Пароль должен быть не короче 4 символов.';
+      return;
+    }
+
+    const canonicalNick = ALLOWED_DEVS[keyNick];
+    const passHash = await hashPassword(pass);
+
+    if (authMode === 'register') {
+      if (pass !== pass2) {
+        statusEl.textContent = 'Пароли не совпадают.';
+        return;
+      }
+
+      if (sb) {
+        const { data: existing } = await sb.from('mgg_devs').select('username').eq('username', canonicalNick).maybeSingle();
+        if (existing) {
+          statusEl.textContent = `Аккаунт ${canonicalNick} уже зарегистрирован. Переключитесь на «Вход».`;
+          return;
+        }
+        const { error } = await sb.from('mgg_devs').insert([{ username: canonicalNick, password_hash: passHash }]);
+        if (error) {
+          statusEl.textContent = 'Ошибка базы: ' + error.message;
+          return;
+        }
+      } else {
+        const localDevs = JSON.parse(localStorage.getItem('mgg_local_devs') || '{}');
+        if (localDevs[canonicalNick]) {
+          statusEl.textContent = `Аккаунт ${canonicalNick} уже зарегистрирован локально. Нажмите «Вход».`;
+          return;
+        }
+        localDevs[canonicalNick] = passHash;
+        localStorage.setItem('mgg_local_devs', JSON.stringify(localDevs));
+      }
+
+      completeDevLogin(canonicalNick);
+    } else {
+      // Вход
+      if (sb) {
+        const { data: user, error } = await sb.from('mgg_devs').select('*').eq('username', canonicalNick).maybeSingle();
+        if (error) {
+          statusEl.textContent = 'Ошибка подключения: ' + error.message;
+          return;
+        }
+        if (!user) {
+          statusEl.textContent = `Аккаунт ${canonicalNick} ещё не создан. Нажмите «Регистрация».`;
+          return;
+        }
+        if (user.password_hash !== passHash) {
+          statusEl.textContent = 'Неверный пароль.';
+          return;
+        }
+      } else {
+        const localDevs = JSON.parse(localStorage.getItem('mgg_local_devs') || '{}');
+        if (!localDevs[canonicalNick]) {
+          statusEl.textContent = `Аккаунт ${canonicalNick} не найден. Сначала пройдите регистрацию.`;
+          return;
+        }
+        if (localDevs[canonicalNick] !== passHash) {
+          statusEl.textContent = 'Неверный пароль.';
+          return;
+        }
+      }
+
+      completeDevLogin(canonicalNick);
+    }
+  }
+
+  function completeDevLogin(nick) {
+    currentDev = { username: nick };
+    localStorage.setItem('mgg_dev_session', JSON.stringify(currentDev));
+    document.getElementById('authModalBg').style.display = 'none';
+    document.getElementById('authPass').value = '';
+    document.getElementById('authPass2').value = '';
+    syncDevUI();
+    document.getElementById('hostPanel').classList.remove('hidden');
+  }
+
+  function logoutDev() {
+    currentDev = null;
+    localStorage.removeItem('mgg_dev_session');
+    document.getElementById('hostPanel').classList.add('hidden');
+    syncDevUI();
+    renderGames();
+  }
+
+  function syncDevUI() {
+    const badge = document.getElementById('devBadgeBtn');
+    if (currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]) {
+      badge.textContent = currentDev.username;
+      badge.classList.remove('hidden');
+      document.getElementById('hostWelcome').textContent = `HOST // ${currentDev.username}`;
+    } else {
+      badge.classList.add('hidden');
+    }
+    renderGames();
+  }
+
+  function toggleHostPanel() {
+    if (!currentDev) return;
+    document.getElementById('hostPanel').classList.toggle('hidden');
+  }
+
+  // === ДАННЫЕ И КАТАЛОГ ИГР ===
+  const initialData = [
+    {
+      id: 'MGG-01',
+      title: 'Guilty Toilet',
+      version: 'v1.4',
+      size: '46 МБ',
+      category: 'horror',
+      mobile: true,
+      cover: '',
+      file_url: '',
+      platform: 'Windows / Android',
+      tags: ['Хоррор', 'Юмор', 'PC & Mobile'],
+      desc: 'Атмосферный проект студии MachineGunGames от DaWrench и 9jekaplay9. Напряжённая обстановка, фирменный юмор и нестандартные ситуации.'
+    },
+    {
+      id: 'MGG-02',
+      title: 'Побег от ЕГЭ',
+      version: 'v1.2',
+      size: '42 МБ',
+      category: 'quest',
+      mobile: false,
+      cover: '',
+      file_url: '',
+      platform: 'Windows',
+      tags: ['Квест', 'Выживание', 'RPG Maker MZ'],
+      desc: 'Школьное приключение на смекалку: решай задачи, обходи ловушки комиссии и найди способ выбраться с главного экзамена.'
+    },
+    {
+      id: 'MGG-03',
+      title: 'St. Petersburg Quest',
+      version: 'v1.0',
+      size: '49 МБ',
+      category: 'quest',
+      mobile: false,
+      cover: '',
+      file_url: '',
+      platform: 'Windows',
+      tags: ['Приключения', 'Квест', 'RPG Maker MZ'],
+      desc: 'Городской квест по мотивам Санкт-Петербурга с колоритными персонажами, городскими легендами и секретами.'
+    }
+  ];
+
+  let projects = JSON.parse(localStorage.getItem('mgg_clean_v1')) || initialData;
+  let activeFilter = 'all';
+
+  async function loadProjects() {
+    if (sb) {
+      const { data, error } = await sb.from('mgg_games').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length) {
+        projects = data.map((row, i) => ({
+          id: row.id,
+          code: 'MGG-' + String(data.length - i).padStart(2, '0'),
+          title: row.title,
+          version: row.version || 'v1.0',
+          size: row.file_size || 'ZIP',
+          category: row.category || 'quest',
+          mobile: (row.platform || '').toLowerCase().includes('android'),
+          cover: row.cover_url || '',
+          file_url: row.file_url || '',
+          platform: row.platform || 'Windows',
+          tags: row.tags ? row.tags.split(',').map(s => s.trim()) : ['RPG Maker MZ'],
+          desc: row.description || ''
+        }));
+      }
+    }
+    renderGames();
+  }
+
+  function renderGames() {
+    const grid = document.getElementById('gamesGrid');
+    const q = document.getElementById('searchBox').value.toLowerCase().trim();
+    document.getElementById('releaseCounter').textContent = projects.length + ' проекта';
+
+    const list = projects.filter(p => {
+      const matchText = p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+      if (!matchText) return false;
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'mobile') return p.mobile;
+      return p.category === activeFilter;
+    });
+
+    if (!list.length) {
+      grid.innerHTML = '<div style="color: var(--text-muted); padding: 20px 0;">Ничего не найдено.</div>';
+      return;
+    }
+
+    const isDevLogged = Boolean(currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]);
+
+    grid.innerHTML = list.map((p, idx) => `
+      <article class="game-card">
+        <div class="cover-box">
+          ${p.cover
+            ? `<img src="${p.cover}" alt="${p.title}">`
+            : `<div class="cover-placeholder">
+                 <span class="ph-code">${p.code || p.id || 'BUILD'} // ${p.platform}</span>
+                 <span class="ph-title">${p.title}</span>
+               </div>`
+          }
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h3 class="card-title">${p.title}</h3>
+            <span class="card-ver">${p.version}</span>
+          </div>
+          <div class="card-tags">
+            ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <p class="card-desc">${p.desc}</p>
+          <div class="card-actions">
+            ${p.file_url
+              ? `<a class="btn-primary" href="${p.file_url}?download=" download>Скачать (${p.size})</a>`
+              : `<button class="btn-primary" onclick="openByIndex(${idx})">Скачать (${p.size})</button>`
+            }
+            <button class="btn-secondary" onclick="openByIndex(${idx})">Детали</button>
+            ${isDevLogged ? `<button class="btn-danger" onclick="deleteBuild(${idx})" title="Удалить">DEL</button>` : ''}
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function onFilePick(inputId, labelId) {
+    const file = document.getElementById(inputId).files[0];
+    if (file) {
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      document.getElementById(labelId).textContent = `${file.name} (${mb} МБ)`;
+    }
+  }
+
+  async function publishBuild() {
+    if (!currentDev) return;
+
+    const title = document.getElementById('fTitle').value.trim();
+    const version = document.getElementById('fVer').value.trim() || 'v1.0';
+    const platform = document.getElementById('fPlat').value.trim() || 'Windows';
+    const category = document.getElementById('fCat').value;
+    const tagsRaw = document.getElementById('fTags').value.trim();
+    const desc = document.getElementById('fDesc').value.trim() || 'Релиз студии MachineGunGames.';
+    const zipFile = document.getElementById('fZip').files[0];
+    const imgFile = document.getElementById('fImg').files[0];
+    const statusEl = document.getElementById('uploadStatus');
+    const btn = document.getElementById('publishBtn');
+
+    if (!title) {
+      statusEl.textContent = 'Укажите название игры.';
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.textContent = 'Публикация...';
+
+    const catLabels = { quest: 'Квест', horror: 'Хоррор / Юмор', action: 'Экшен' };
+    const tagsList = tagsRaw ? tagsRaw.split(',').map(s => s.trim()) : [catLabels[category], 'RPG Maker MZ'];
+
+    if (sb && zipFile) {
+      const zipExt = zipFile.name.split('.').pop();
+      const zipName = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${zipExt}`;
+      const sizeStr = `${(zipFile.size / (1024 * 1024)).toFixed(1)} МБ`;
+
+      const { error: upErr } = await sb.storage.from('games').upload(zipName, zipFile);
+      if (upErr) {
+        statusEl.textContent = 'Ошибка загрузки архива: ' + upErr.message;
+        btn.disabled = false;
+        return;
+      }
+      const { data: zipUrlData } = sb.storage.from('games').getPublicUrl(zipName);
+
+      let coverUrl = '';
+      if (imgFile) {
+        const imgExt = imgFile.name.split('.').pop();
+        const imgName = `cover_${Date.now()}.${imgExt}`;
+        const { error: imgErr } = await sb.storage.from('games').upload(imgName, imgFile);
+        if (!imgErr) {
+          coverUrl = sb.storage.from('games').getPublicUrl(imgName).data.publicUrl;
+        }
+      }
+
+      const { error: dbErr } = await sb.from('mgg_games').insert([{
+        title,
+        version,
+        platform,
+        category,
+        tags: tagsList.join(', '),
+        description: desc,
+        file_url: zipUrlData.publicUrl,
+        file_size: sizeStr,
+        cover_url: coverUrl,
+        author: currentDev.username
+      }]);
+
+      if (dbErr) {
+        statusEl.textContent = 'Ошибка записи в базу: ' + dbErr.message;
+        btn.disabled = false;
+        return;
+      }
+
+      statusEl.textContent = 'Опубликовано в облако.';
+      btn.disabled = false;
+      loadProjects();
+    } else {
+      // Локальный режим (если ключи Supabase ещё не вставлены)
+      const sizeStr = zipFile ? `${(zipFile.size / (1024 * 1024)).toFixed(1)} МБ` : '45 МБ';
+      let coverLocal = '';
+      if (imgFile) {
+        coverLocal = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(imgFile);
+        });
+      }
+
+      projects.unshift({
+        id: 'MGG-0' + (projects.length + 1),
+        title,
+        version,
+        size: sizeStr,
+        category,
+        mobile: platform.toLowerCase().includes('android'),
+        cover: coverLocal,
+        file_url: '',
+        platform,
+        tags: tagsList,
+        desc
+      });
+
+      localStorage.setItem('mgg_clean_v1', JSON.stringify(projects));
+      renderGames();
+      statusEl.textContent = 'Добавлено локально (подключите ключи Supabase для облачной загрузки).';
+      btn.disabled = false;
+    }
+
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fZip').value = '';
+    document.getElementById('fImg').value = '';
+    document.getElementById('zipName').textContent = 'Выбрать архив игры (.zip / .apk)';
+    document.getElementById('imgName').textContent = 'Выбрать обложку 16:9 (необязательно)';
+  }
+
+  async function deleteBuild(idx) {
+    if (!currentDev) return;
+    const item = projects[idx];
+    if (!confirm(`Удалить проект «${item.title}»?`)) return;
+
+    if (sb && typeof item.id === 'number') {
+      await sb.from('mgg_games').delete().eq('id', item.id);
+      loadProjects();
+    } else {
+      projects.splice(idx, 1);
+      localStorage.setItem('mgg_clean_v1', JSON.stringify(projects));
+      renderGames();
+    }
+  }
+
+  function setFilter(filter, btn) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGames();
+  }
+
+  function setTab(tab) {
+    ['games', 'plugins', 'about'].forEach(t => {
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    });
+  }
+
+  function openByIndex(idx) {
+    const p = projects[idx];
+    openModal(p.title, p.version, p.size, 'RPG Maker MZ', p.platform, p.desc, p.file_url);
+  }
+
+  function openModal(title, ver, size, engine, plat, desc, fileUrl) {
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mVer').textContent = ver;
+    document.getElementById('mSize').textContent = size;
+    document.getElementById('mEngine').textContent = engine;
+    document.getElementById('mPlat').textContent = plat;
+    document.getElementById('mDesc').textContent = desc;
+
+    const dlBtn = document.getElementById('mDownloadLink');
+    if (fileUrl) {
+      dlBtn.href = fileUrl + '?download=';
+      dlBtn.onclick = null;
+    } else {
+      dlBtn.href = '#';
+      dlBtn.onclick = (e) => {
+        e.preventDefault();
+        alert('Архив для этой карточки ещё не загружен в хранилище.');
+      };
+    }
+
+    document.getElementById('modalBg').style.display = 'grid';
+  }
+
+  function closeModal(e, id) {
+    if (e.target.id === id) {
+      document.getElementById(id).style.display = 'none';
+    }
+  }
+
+  syncDevUI();
+  checkSecretTrigger();
+  loadProjects();
+</script>
+<!-- ВИЗУАЛЬНЫЙ РЕДАКТОР MACHINEGUNGAMES -->
+<style>
+  .ve-toggle-btn {
+    background: var(--bg-card); border: 1px solid #10b981; color: #10b981;
+    font-family: var(--mono); font-size: 0.78rem; padding: 7px 11px;
+    border-radius: 4px; cursor: pointer; transition: 0.15s;
+  }
+  .ve-toggle-btn.active { background: #10b981; color: #06140e; font-weight: 700; }
+  .ve-bar {
+    background: #101815; border-bottom: 1px solid #10b981; padding: 10px 0;
+    position: sticky; top: 64px; z-index: 49;
+  }
+  .ve-bar-inner {
+    max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .ve-btn {
+    background: #172620; border: 1px solid #10b981; color: #ecfdf5;
+    font-family: var(--mono); font-size: 0.76rem; padding: 6px 10px; border-radius: 4px; cursor: pointer;
+  }
+  .ve-btn:hover { background: #10b981; color: #06140e; }
+  .ve-btn-save { background: #10b981; color: #06140e; font-weight: 700; }
+  body.ve-active [data-ve] { outline: 1px dashed rgba(16,185,129,0.65); outline-offset: 3px; cursor: text; }
+  body.ve-active [data-ve]:focus { outline: 2px solid #10b981; background: rgba(16,185,129,0.1); }
+  .ve-card-bar {
+    display: none; background: #101815; border-bottom: 1px solid #10b981;
+    padding: 6px 10px; gap: 6px; justify-content: space-between;
+  }
+  body.ve-active .ve-card-bar { display: flex; }
+</style>
+
+<div id="veBar" class="ve-bar hidden">
+  <div class="ve-bar-inner">
+    <span style="font-family:var(--mono);font-size:0.78rem;color:#6ee7b7;">РЕДАКТОР // Кликай по тексту для правки</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="ve-btn" onclick="veOpenCard(-1)">+ Карточка</button>
+      <button class="ve-btn" onclick="veColor()">Цвет акцента</button>
+      <button class="ve-btn" onclick="veReset()">Сброс</button>
+      <button class="ve-btn ve-btn-save" onclick="veExport()">Скачать index.html</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="veCardModal" onclick="if(event.target.id==='veCardModal')this.style.display='none'">
+  <div class="modal-win">
+    <div class="modal-head">
+      <h3 id="veModalTitle">Карточка игры</h3>
+      <button class="modal-close" onclick="document.getElementById('veCardModal').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="form-grid">
+        <input type="text" id="veT" placeholder="Название игры" />
+        <div class="form-row-2">
+          <input type="text" id="veV" placeholder="Версия (v1.0)" />
+          <input type="text" id="veS" placeholder="Размер (45 МБ)" />
+        </div>
+        <div class="form-row-2">
+          <select id="veC">
+            <option value="quest">Жанр: Квест</option>
+            <option value="horror">Жанр: Хоррор / Юмор</option>
+            <option value="action">Жанр: Экшен</option>
+          </select>
+          <input type="text" id="veP" placeholder="Платформа (Windows / Android)" />
+        </div>
+        <input type="text" id="veTags" placeholder="Теги через запятую" />
+        <textarea id="veD" rows="3" placeholder="Описание игры"></textarea>
+        <input type="text" id="veUrl" placeholder="Прямая ссылка на скачивание (.zip / .apk)" />
+        <input type="text" id="veImg" placeholder="Ссылка на обложку 16:9 (или загрузи ниже)" />
+        <label class="file-input-wrap">
+          <input type="file" id="veFile" accept="image/*" style="display:none" onchange="vePickImg()" />
+          <span id="veFileLbl">Выбрать картинку обложки с ПК</span>
+        </label>
+        <button class="btn-primary" onclick="veSaveCard()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="ve-state" type="application/json">null</script>
+<script>
+(function() {
+  let veOn = false;
+  let veIdx = -1;
+  let saved = null;
+  try {
+    const raw = document.getElementById('ve-state').textContent.trim();
+    if (raw && raw !== 'null') saved = JSON.parse(raw);
+  } catch (e) {}
+
+  let texts = JSON.parse(localStorage.getItem('mgg_ve_texts') || 'null') || (saved && saved.texts) || {};
+  let accent = localStorage.getItem('mgg_ve_accent') || (saved && saved.accent) || '';
+  if (accent) document.documentElement.style.setProperty('--accent', accent);
+  if (saved && saved.projects && !localStorage.getItem('mgg_clean_v1')) {
+    projects = saved.projects;
+  }
+
+  // Помечаем редактируемые текстовые блоки
+  const targets = ['.logo', '.kicker', '.hero h1', '.hero p', '.meta-label', '.meta-val', '.about-block h2', '.about-block p', '.team-member h4', '.team-member span'];
+  let idxCounter = 0;
+  targets.forEach(sel => {
+    document.querySelectorAll(sel).forEach(el => {
+      if (el.id === 'releaseCounter') return;
+      const key = 've_' + (idxCounter++);
+      el.setAttribute('data-ve', key);
+      if (texts[key] !== undefined) el.innerHTML = texts[key];
+    });
+  });
+
+  // Добавляем кнопку EDIT: OFF рядом с DEV
+  const actions = document.querySelector('.header-actions');
+  const editBtn = document.createElement('button');
+  editBtn.id = 'veToggleBtn';
+  editBtn.className = 've-toggle-btn hidden';
+  editBtn.textContent = 'EDIT: OFF';
+  editBtn.onclick = toggleVE;
+  actions.appendChild(editBtn);
+
+  // Переопределяем отрисовку карточек для поддержки тулбара редактора
+  const origRender = window.renderGames;
+  window.renderGames = function() {
+    origRender();
+    document.querySelectorAll('.game-card').forEach((card, i) => {
+      const bar = document.createElement('div');
+      bar.className = 've-card-bar';
+      bar.innerHTML = `
+        <button class="ve-btn" style="padding:3px 7px;font-size:0.7rem;" onclick="veOpenCard(${i})">Изменить</button>
+        <button class="ve-btn" style="padding:3px 7px;font-size:0.7rem;color:#fda4af;" onclick="deleteBuild(${i})">Удалить</button>
+      `;
+      card.insertBefore(bar, card.firstChild);
+    });
+  };
+
+  const origSync = window.syncDevUI;
+  window.syncDevUI = function() {
+    origSync();
+    const isDev = Boolean(currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]);
+    editBtn.classList.toggle('hidden', !isDev);
+    if (!isDev && veOn) toggleVE();
+  };
+
+  function toggleVE() {
+    veOn = !veOn;
+    document.body.classList.toggle('ve-active', veOn);
+    editBtn.textContent = veOn ? 'EDIT: ON' : 'EDIT: OFF';
+    editBtn.classList.toggle('active', veOn);
+    document.getElementById('veBar').classList.toggle('hidden', !veOn);
+    document.querySelectorAll('[data-ve]').forEach(el => {
+      el.contentEditable = veOn ? 'true' : 'false';
+      el.oninput = veOn ? () => {
+        texts[el.getAttribute('data-ve')] = el.innerHTML;
+        localStorage.setItem('mgg_ve_texts', JSON.stringify(texts));
+      } : null;
+    });
+  }
+
+  window.veOpenCard = function(i) {
+    veIdx = i;
+    const p = i === -1 ? { title: '', version: 'v1.0', size: '45 МБ', category: 'quest', platform: 'Windows', tags: ['RPG Maker MZ'], desc: '', file_url: '', cover: '' } : projects[i];
+    document.getElementById('veModalTitle').textContent = i === -1 ? 'Новая игра' : 'Редактировать: ' + p.title;
+    document.getElementById('veT').value = p.title;
+    document.getElementById('veV').value = p.version;
+    document.getElementById('veS').value = p.size;
+    document.getElementById('veC').value = p.category || 'quest';
+    document.getElementById('veP').value = p.platform;
+    document.getElementById('veTags').value = (p.tags || []).join(', ');
+    document.getElementById('veD').value = p.desc;
+    document.getElementById('veUrl').value = p.file_url || '';
+    document.getElementById('veImg').value = p.cover || '';
+    document.getElementById('veCardModal').style.display = 'grid';
+  };
+
+  window.vePickImg = function() {
+    const f = document.getElementById('veFile').files[0];
+    if (!f) return;
+    document.getElementById('veFileLbl').textContent = f.name;
+    const r = new FileReader();
+    r.onload = () => { document.getElementById('veImg').value = r.result; };
+    r.readAsDataURL(f);
+  };
+
+  window.veSaveCard = function() {
+    const plat = document.getElementById('veP').value.trim() || 'Windows';
+    const item = {
+      id: veIdx === -1 ? 'MGG-0' + (projects.length + 1) : projects[veIdx].id,
+      title: document.getElementById('veT').value.trim() || 'Без названия',
+      version: document.getElementById('veV').value.trim() || 'v1.0',
+      size: document.getElementById('veS').value.trim() || '45 МБ',
+      category: document.getElementById('veC').value,
+      mobile: plat.toLowerCase().includes('android'),
+      platform: plat,
+      tags: document.getElementById('veTags').value.split(',').map(s => s.trim()).filter(Boolean),
+      desc: document.getElementById('veD').value.trim(),
+      file_url: document.getElementById('veUrl').value.trim(),
+      cover: document.getElementById('veImg').value.trim()
+    };
+    if (veIdx === -1) projects.unshift(item); else projects[veIdx] = item;
+    localStorage.setItem('mgg_clean_v1', JSON.stringify(projects));
+    document.getElementById('veCardModal').style.display = 'none';
+    renderGames();
+  };
+
+  window.veColor = function() {
+    const c = prompt('HEX-код цвета акцента (например #e11d48, #3b82f6, #10b981):', accent || '#e11d48');
+    if (c && /^#[0-9A-Fa-f]{6}$/.test(c.trim())) {
+      accent = c.trim();
+      localStorage.setItem('mgg_ve_accent', accent);
+      document.documentElement.style.setProperty('--accent', accent);
+    }
+  };
+
+  window.veReset = function() {
+    if (!confirm('Сбросить все правки редактора?')) return;
+    localStorage.removeItem('mgg_ve_texts');
+    localStorage.removeItem('mgg_ve_accent');
+    localStorage.removeItem('mgg_clean_v1');
+    location.reload();
+  };
+
+  window.veExport = function() {
+    if (veOn) toggleVE();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('#devBadgeBtn').classList.add('hidden');
+    clone.querySelector('#veToggleBtn').classList.add('hidden');
+    clone.querySelector('#veBar').classList.add('hidden');
+clone.querySelector('#hostPanel').classList.add('hidden');
+clone.querySelector('#ve-state').textContent = JSON.stringify({ texts, accent, projects });
+const blob = new Blob(['\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'index.html';
+a.click();
+};
+syncDevUI();
+})();
+<!-- ПРОФИЛИ РАЗРАБОТЧИКОВ (DaWrench & 9jekaplay9) -->
+<style>
+  .profile-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg-card); border: 1px solid var(--border-light);
+    color: var(--text); padding: 4px 10px 4px 5px; border-radius: 4px;
+    font-family: var(--mono); font-size: 0.78rem; cursor: pointer; transition: 0.15s;
+  }
+  .profile-pill:hover { border-color: var(--accent); }
+  .profile-pill img, .profile-ava-stub {
+    width: 22px; height: 22px; border-radius: 3px; object-fit: cover;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;
+  }
+  .team-card-pro {
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .team-ava {
+    width: 48px; height: 48px; border-radius: 6px; object-fit: cover; flex-shrink: 0;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; color: var(--accent); font-size: 1.1rem;
+  }
+  .team-bio { color: var(--text-dim); font-size: 0.85rem; margin-top: 4px; }
+  .team-link {
+    display: inline-block; margin-top: 6px; font-family: var(--mono);
+    font-size: 0.76rem; color: var(--accent); text-decoration: underline;
+  }
+</style>
+
+<div class="modal-bg" id="devProfileModal" onclick="if(event.target.id==='devProfileModal')this.style.display='none'">
+  <div class="modal-win" style="max-width: 460px;">
+    <div class="modal-head">
+      <h3 id="dpHeader">Профиль разработчика</h3>
+      <button class="modal-close" onclick="document.getElementById('devProfileModal').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="form-grid">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:4px;">
+          <div id="dpAvaPreview" class="team-ava" style="width:60px;height:60px;">M</div>
+          <div style="flex:1;">
+            <label class="file-input-wrap" style="padding:8px 10px; font-size:0.8rem;">
+              <input type="file" id="dpAvaFile" accept="image/*" style="display:none" onchange="dpPickAva()" />
+              <span>Загрузить аватарку с ПК</span>
+            </label>
+          </div>
+        </div>
+        <input type="text" id="dpAvaUrl" placeholder="Или вставь прямую ссылку на аватар" oninput="dpUpdatePreview()" />
+        <input type="text" id="dpRole" placeholder="Роль в студии (например: Код, геймдизайн)" />
+        <textarea id="dpBio" rows="2" placeholder="Коротко о себе или статус..."></textarea>
+        <input type="text" id="dpSocial" placeholder="Ссылка на Game Jolt / Telegram / GitHub" />
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" onclick="dpSave()">Сохранить профиль</button>
+          <button class="btn-secondary" onclick="document.getElementById('devProfileModal').style.display='none'; toggleHostPanel();">Загрузить игру</button>
+        </div>
+        <div id="dpStatus" class="status-line"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULT_PROFILES = {
+    'DaWrench': {
+      username: 'DaWrench',
+      role: 'Ведущий разработчик, код, геймдизайн',
+      bio: 'Основатель MachineGunGames. Разработка механик, плагинов и архитектуры игр на RPG Maker MZ.',
+      avatar: '',
+      social: ''
+    },
+    '9jekaplay9': {
+      username: '9jekaplay9',
+      role: 'Второй разработчик, сценарии и соавтор',
+      bio: 'Сооснователь MachineGunGames. Сюжеты, диалоги, левел-дизайн и тестирование релизов.',
+      avatar: '',
+      social: ''
+    }
+  };
+
+  function getProfiles() {
+    const saved = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+    return {
+      'DaWrench': { ...DEFAULT_PROFILES['DaWrench'], ...(saved['DaWrench'] || {}) },
+      '9jekaplay9': { ...DEFAULT_PROFILES['9jekaplay9'], ...(saved['9jekaplay9'] || {}) }
+    };
+  }
+
+  // Кнопка профиля в шапке
+  const actions = document.querySelector('.header-actions');
+  const profBtn = document.createElement('button');
+  profBtn.id = 'devProfileBtn';
+  profBtn.className = 'profile-pill hidden';
+  profBtn.title = 'Открыть мой профиль';
+  profBtn.onclick = openDevProfile;
+  actions.insertBefore(profBtn, document.getElementById('devBadgeBtn'));
+
+  function renderAboutTeam() {
+    const profiles = getProfiles();
+    const aboutBlocks = document.querySelectorAll('#view-about .about-block');
+    if (aboutBlocks.length < 2) return;
+
+    const teamBox = aboutBlocks[1];
+    teamBox.innerHTML = '<h2>Разработчики</h2>' + ['DaWrench', '9jekaplay9'].map(nick => {
+      const p = profiles[nick];
+      const avaHtml = p.avatar
+        ? `<img src="${p.avatar}" class="team-ava" alt="${p.username}">`
+        : `<div class="team-ava">${p.username[0].toUpperCase()}</div>`;
+      const linkHtml = p.social
+        ? `<a href="${p.social}" target="_blank" class="team-link">Профиль / Ссылка &rarr;</a>`
+        : '';
+      return `
+        <div class="team-member team-card-pro">
+          ${avaHtml}
+          <div>
+            <h4>${p.username}</h4>
+            <span>${p.role}</span>
+            ${p.bio ? `<p class="team-bio">${p.bio}</p>` : ''}
+            ${linkHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const prevSync = window.syncDevUI;
+  window.syncDevUI = function() {
+    if (prevSync) prevSync();
+    renderAboutTeam();
+
+    if (currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]) {
+      const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+      const p = getProfiles()[nick];
+      profBtn.classList.remove('hidden');
+      profBtn.innerHTML = (p.avatar
+        ? `<img src="${p.avatar}" alt="${nick}">`
+        : `<span class="profile-ava-stub">${nick[0].toUpperCase()}</span>`) + `<span>${nick}</span>`;
+    } else {
+      profBtn.classList.add('hidden');
+    }
+  };
+
+  window.openDevProfile = function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const p = getProfiles()[nick];
+
+    document.getElementById('dpHeader').textContent = `Профиль // ${nick}`;
+    document.getElementById('dpAvaUrl').value = p.avatar || '';
+    document.getElementById('dpRole').value = p.role || '';
+    document.getElementById('dpBio').value = p.bio || '';
+    document.getElementById('dpSocial').value = p.social || '';
+    document.getElementById('dpStatus').textContent = '';
+    dpUpdatePreview();
+    document.getElementById('devProfileModal').style.display = 'grid';
+  };
+
+  window.dpUpdatePreview = function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const url = document.getElementById('dpAvaUrl').value.trim();
+    const box = document.getElementById('dpAvaPreview');
+    if (url) {
+      box.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:5px;">`;
+    } else {
+      box.textContent = nick[0].toUpperCase();
+    }
+  };
+
+  window.dpPickAva = function() {
+    const file = document.getElementById('dpAvaFile').files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      document.getElementById('dpAvaUrl').value = r.result;
+      dpUpdatePreview();
+    };
+    r.readAsDataURL(file);
+  };
+
+  window.dpSave = async function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const all = getProfiles();
+
+    all[nick] = {
+      username: nick,
+      avatar: document.getElementById('dpAvaUrl').value.trim(),
+      role: document.getElementById('dpRole').value.trim() || DEFAULT_PROFILES[nick].role,
+      bio: document.getElementById('dpBio').value.trim(),
+      social: document.getElementById('dpSocial').value.trim()
+    };
+
+    localStorage.setItem('mgg_dev_profiles', JSON.stringify(all));
+
+    if (typeof sb !== 'undefined' && sb) {
+      await sb.from('mgg_devs').update({
+        role: all[nick].role,
+        bio: all[nick].bio,
+        avatar_url: all[nick].avatar,
+        social_url: all[nick].social
+      }).eq('username', nick);
+    }
+
+    document.getElementById('dpStatus').textContent = 'Профиль обновлён!';
+    syncDevUI();
+  };
+
+  syncDevUI();
+})();
+</script>
+<!-- ПУБЛИЧНАЯ ВКЛАДКА «ПРОФИЛИ» В ВЕРХНЕМ МЕНЮ -->
+<style>
+  .profiles-showcase {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .dev-public-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .dev-public-top {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .dev-public-ava {
+    width: 68px; height: 68px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+    background: var(--bg-panel); border: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; font-size: 1.5rem; color: var(--accent);
+  }
+  .dev-public-badge {
+    display: inline-block; font-family: var(--mono); font-size: 0.72rem;
+    color: var(--accent); background: rgba(225, 29, 72, 0.1);
+    border: 1px solid rgba(225, 29, 72, 0.3); padding: 2px 8px; border-radius: 3px;
+    margin-bottom: 6px; text-transform: uppercase;
+  }
+  .dev-public-name {
+    font-size: 1.35rem; font-weight: 800; color: var(--text);
+  }
+  .dev-public-role {
+    font-family: var(--mono); font-size: 0.82rem; color: var(--text-dim);
+  }
+  .dev-public-bio {
+    color: var(--text-dim); font-size: 0.94rem; line-height: 1.6; flex: 1;
+  }
+  .dev-public-footer {
+    border-top: 1px solid var(--border); padding-top: 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Добавляем кнопку «Профили» в верхнее меню (nav)
+  const nav = document.querySelector('header .nav');
+  if (nav && !document.getElementById('tab-profiles')) {
+    const btn = document.createElement('button');
+    btn.id = 'tab-profiles';
+    btn.textContent = 'Профили';
+    btn.onclick = () => setTab('profiles');
+    nav.appendChild(btn);
+  }
+
+  // 2. Создаём саму секцию страницы #view-profiles
+  const main = document.querySelector('main');
+  if (main && !document.getElementById('view-profiles')) {
+    const sec = document.createElement('section');
+    sec.id = 'view-profiles';
+    sec.className = 'hidden';
+    sec.innerHTML = '<div class="profiles-showcase" id="profilesShowcaseGrid"></div>';
+    main.appendChild(sec);
+  }
+
+  function getAllDevProfiles() {
+    const defaults = {
+      'DaWrench': {
+        username: 'DaWrench',
+        badge: 'LEAD DEV // ОСНОВАТЕЛЬ',
+        role: 'Ведущий разработчик, код, геймдизайн',
+        bio: 'Основатель инди-студии MachineGunGames. Отвечает за архитектуру игр на RPG Maker MZ, боевые системы, плагины и техническую часть релизов.',
+        avatar: '',
+        social: ''
+      },
+      '9jekaplay9': {
+        username: '9jekaplay9',
+        badge: 'CO-DEV // СООСНОВАТЕЛЬ',
+        role: 'Второй разработчик, сценарии и соавтор',
+        bio: 'Сооснователь MachineGunGames. Автор сценариев, диалогов, юмора, квестовых цепочек и тестирования всех проектов студии.',
+        avatar: '',
+        social: ''
+      }
+    };
+    const saved = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+    return {
+      'DaWrench': { ...defaults['DaWrench'], ...(saved['DaWrench'] || {}) },
+      '9jekaplay9': { ...defaults['9jekaplay9'], ...(saved['9jekaplay9'] || {}) }
+    };
+  }
+
+  function renderPublicProfiles() {
+    const grid = document.getElementById('profilesShowcaseGrid');
+    if (!grid) return;
+    const profiles = getAllDevProfiles();
+    const isLogged = Boolean(typeof currentDev !== 'undefined' && currentDev);
+
+    grid.innerHTML = ['DaWrench', '9jekaplay9'].map(nick => {
+      const p = profiles[nick];
+      const ava = p.avatar
+        ? `<img src="${p.avatar}" class="dev-public-ava" alt="${p.username}">`
+        : `<div class="dev-public-ava">${p.username[0].toUpperCase()}</div>`;
+
+      const canEditThis = isLogged && currentDev.username.toLowerCase() === nick.toLowerCase();
+
+      return `
+        <article class="dev-public-card">
+          <div class="dev-public-top">
+            ${ava}
+            <div>
+              <span class="dev-public-badge">${p.badge || 'DEVELOPER'}</span>
+              <h3 class="dev-public-name">${p.username}</h3>
+              <div class="dev-public-role">${p.role}</div>
+            </div>
+          </div>
+          <p class="dev-public-bio">${p.bio || 'Разработчик студии MachineGunGames.'}</p>
+          <div class="dev-public-footer">
+            ${p.social
+              ? `<a href="${p.social}" target="_blank" class="btn-primary" style="flex:0 0 auto;">Страница разработчика</a>`
+              : `<span style="font-family:var(--mono);font-size:0.78rem;color:var(--text-muted);">MachineGunGames Team</span>`
+            }
+            ${canEditThis
+              ? `<button class="btn-secondary" onclick="openDevProfile()">Редактировать мой профиль</button>`
+              : ''
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // 3. Расширяем переключение вкладок setTab, чтобы поддерживалась вкладка 'profiles'
+  const origSetTab = window.setTab;
+  window.setTab = function(tab) {
+    ['games', 'plugins', 'about', 'profiles'].forEach(t => {
+      const viewEl = document.getElementById('view-' + t);
+      const tabEl = document.getElementById('tab-' + t);
+      if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+      if (tabEl) tabEl.classList.toggle('active', t === tab);
+    });
+    if (tab === 'profiles') renderPublicProfiles();
+    if (tab === 'plugins' && typeof renderPlugins === 'function') renderPlugins();
+  };
+
+  // Обновляем карточки при сохранении профиля
+  const origDpSave = window.dpSave;
+  if (origDpSave) {
+    window.dpSave = async function() {
+      await origDpSave();
+      renderPublicProfiles();
+    };
+  }
+
+  renderPublicProfiles();
+})();
+</script>
+<!-- ПУБЛИЧНАЯ ВКЛАДКА «ПРОФИЛИ» + РЕДАКТОР ПРОФИЛЯ (АВТОНОМНЫЙ) -->
+<style>
+  .profiles-showcase {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .dev-public-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .dev-public-top { display: flex; align-items: center; gap: 16px; }
+  .dev-public-ava {
+    width: 68px; height: 68px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+    background: var(--bg-panel); border: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; font-size: 1.5rem; color: var(--accent);
+  }
+  .dev-public-badge {
+    display: inline-block; font-family: var(--mono); font-size: 0.72rem;
+    color: var(--accent); background: rgba(225, 29, 72, 0.1);
+    border: 1px solid rgba(225, 29, 72, 0.3); padding: 2px 8px; border-radius: 3px;
+    margin-bottom: 6px; text-transform: uppercase;
+  }
+  .dev-public-name { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+  .dev-public-role { font-family: var(--mono); font-size: 0.82rem; color: var(--text-dim); }
+  .dev-public-bio { color: var(--text-dim); font-size: 0.94rem; line-height: 1.6; flex: 1; }
+  .dev-public-footer {
+    border-top: 1px solid var(--border); padding-top: 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+</style>
+
+<div class="modal-bg" id="mggProfileEditBg" onclick="if(event.target.id==='mggProfileEditBg')this.style.display='none'">
+  <div class="modal-win" style="max-width: 460px;">
+    <div class="modal-head">
+      <h3 id="mggPeTitle">Редактировать профиль</h3>
+      <button class="modal-close" onclick="document.getElementById('mggProfileEditBg').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="form-grid">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div id="mggPeAvaBox" class="dev-public-ava" style="width:56px;height:56px;font-size:1.2rem;">M</div>
+          <label class="file-input-wrap" style="flex:1; padding:8px 10px; font-size:0.8rem;">
+            <input type="file" id="mggPeFile" accept="image/*" style="display:none" onchange="mggPickAvaFile()" />
+            <span>Выбрать аватарку с компьютера</span>
+          </label>
+        </div>
+        <input type="text" id="mggPeAvaUrl" placeholder="Или вставь ссылку на картинку аватара" oninput="mggPreviewAva()" />
+        <input type="text" id="mggPeRole" placeholder="Роль в студии" />
+        <textarea id="mggPeBio" rows="3" placeholder="О себе..."></textarea>
+        <input type="text" id="mggPeSocial" placeholder="Ссылка на Game Jolt / Telegram / GitHub" />
+        <button class="btn-primary" onclick="mggSaveProfile()">Сохранить профиль</button>
+        <div id="mggPeStatus" class="status-line"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULTS = {
+    'DaWrench': {
+      username: 'DaWrench',
+      badge: 'LEAD DEV // ОСНОВАТЕЛЬ',
+      role: 'Ведущий разработчик, код, геймдизайн',
+      bio: 'Основатель инди-студии MachineGunGames. Отвечает за архитектуру игр на RPG Maker MZ, боевые системы, плагины и техническую часть релизов.',
+      avatar: '',
+      social: ''
+    },
+    '9jekaplay9': {
+      username: '9jekaplay9',
+      badge: 'CO-DEV // СООСНОВАТЕЛЬ',
+      role: 'Второй разработчик, сценарии и соавтор',
+      bio: 'Сооснователь MachineGunGames. Автор сценариев, диалогов, юмора, квестовых цепочек и тестирования всех проектов студии.',
+      avatar: '',
+      social: ''
+    }
+  };
+
+  function loadProfiles() {
+    const saved = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+    return {
+      'DaWrench': { ...DEFAULTS['DaWrench'], ...(saved['DaWrench'] || {}) },
+      '9jekaplay9': { ...DEFAULTS['9jekaplay9'], ...(saved['9jekaplay9'] || {}) }
+    };
+  }
+
+  // Добавляем кнопку «Профили» в верхнее меню
+  const nav = document.querySelector('header .nav');
+  if (nav && !document.getElementById('tab-profiles')) {
+    const btn = document.createElement('button');
+    btn.id = 'tab-profiles';
+    btn.textContent = 'Профили';
+    btn.onclick = () => setTab('profiles');
+    nav.appendChild(btn);
+  }
+
+  // Создаём вкладку #view-profiles
+  const main = document.querySelector('main');
+  if (main && !document.getElementById('view-profiles')) {
+    const sec = document.createElement('section');
+    sec.id = 'view-profiles';
+    sec.className = 'hidden';
+    sec.innerHTML = '<div class="profiles-showcase" id="profilesShowcaseGrid"></div>';
+    main.appendChild(sec);
+  }
+
+  window.renderPublicProfiles = function() {
+    const grid = document.getElementById('profilesShowcaseGrid');
+    if (!grid) return;
+    const profiles = loadProfiles();
+    const isLogged = Boolean(typeof currentDev !== 'undefined' && currentDev);
+
+    grid.innerHTML = ['DaWrench', '9jekaplay9'].map(nick => {
+      const p = profiles[nick];
+      const ava = p.avatar
+        ? `<img src="${p.avatar}" class="dev-public-ava" alt="${p.username}">`
+        : `<div class="dev-public-ava">${p.username[0].toUpperCase()}</div>`;
+      const canEdit = isLogged && currentDev.username.toLowerCase() === nick.toLowerCase();
+
+      return `
+        <article class="dev-public-card">
+          <div class="dev-public-top">
+            ${ava}
+            <div>
+              <span class="dev-public-badge">${p.badge}</span>
+              <h3 class="dev-public-name">${p.username}</h3>
+              <div class="dev-public-role">${p.role}</div>
+            </div>
+          </div>
+          <p class="dev-public-bio">${p.bio}</p>
+          <div class="dev-public-footer">
+            ${p.social
+              ? `<a href="${p.social}" target="_blank" class="btn-primary" style="flex:0 0 auto;">Страница разработчика</a>`
+              : `<span style="font-family:var(--mono);font-size:0.78rem;color:var(--text-muted);">MachineGunGames Team</span>`
+            }
+            ${canEdit
+              ? `<button class="btn-secondary" onclick="mggOpenProfileEditor()">Редактировать мой профиль</button>`
+              : ''
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+  };
+
+  window.mggOpenProfileEditor = function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const p = loadProfiles()[nick];
+    document.getElementById('mggPeTitle').textContent = `Профиль // ${nick}`;
+    document.getElementById('mggPeAvaUrl').value = p.avatar || '';
+    document.getElementById('mggPeRole').value = p.role || '';
+    document.getElementById('mggPeBio').value = p.bio || '';
+    document.getElementById('mggPeSocial').value = p.social || '';
+    document.getElementById('mggPeStatus').textContent = '';
+    mggPreviewAva();
+    document.getElementById('mggProfileEditBg').style.display = 'grid';
+  };
+
+  window.mggPreviewAva = function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const url = document.getElementById('mggPeAvaUrl').value.trim();
+    const box = document.getElementById('mggPeAvaBox');
+    box.innerHTML = url
+      ? `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:7px;">`
+      : nick[0].toUpperCase();
+  };
+
+  window.mggPickAvaFile = function() {
+    const f = document.getElementById('mggPeFile').files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      document.getElementById('mggPeAvaUrl').value = r.result;
+      mggPreviewAva();
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.mggSaveProfile = async function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const all = loadProfiles();
+    all[nick] = {
+      ...all[nick],
+      avatar: document.getElementById('mggPeAvaUrl').value.trim(),
+      role: document.getElementById('mggPeRole').value.trim() || DEFAULTS[nick].role,
+      bio: document.getElementById('mggPeBio').value.trim(),
+      social: document.getElementById('mggPeSocial').value.trim()
+    };
+    localStorage.setItem('mgg_dev_profiles', JSON.stringify(all));
+
+    if (typeof sb !== 'undefined' && sb) {
+      await sb.from('mgg_devs').update({
+        role: all[nick].role,
+        bio: all[nick].bio,
+        avatar_url: all[nick].avatar,
+        social_url: all[nick].social
+      }).eq('username', nick);
+    }
+
+    document.getElementById('mggPeStatus').textContent = 'Сохранено!';
+    renderPublicProfiles();
+  };
+
+  // Подключаем вкладку к setTab
+  window.setTab = function(tab) {
+    ['games', 'plugins', 'about', 'profiles'].forEach(t => {
+      const v = document.getElementById('view-' + t);
+      const b = document.getElementById('tab-' + t);
+      if (v) v.classList.toggle('hidden', t !== tab);
+      if (b) b.classList.toggle('active', t === tab);
+    });
+    if (tab === 'profiles') renderPublicProfiles();
+    if (tab === 'plugins' && typeof renderPlugins === 'function') renderPlugins();
+  };
+
+  // Привязываем верхнюю кнопку ника в шапке к этому же окну
+  const topNickBtn = document.getElementById('devProfileBtn');
+  if (topNickBtn) topNickBtn.onclick = mggOpenProfileEditor;
+
+  renderPublicProfiles();
+})();
+</script>
+<!-- ЭФФЕКТ ЖИДКОГО СТЕКЛА (LIQUID GLASS) -->
+<style>
+  /* Мягкие глубокие блики на фоне, чтобы стекло красиво преломляло свет */
+  body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.12), transparent 38%),
+      radial-gradient(circle at 85% 35%, rgba(99, 102, 241, 0.08), transparent 42%),
+      radial-gradient(circle at 50% 90%, rgba(225, 29, 72, 0.07), transparent 45%);
+    background-attachment: fixed;
+  }
+
+  [data-theme="light"] body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(217, 22, 64, 0.09), transparent 40%),
+      radial-gradient(circle at 85% 35%, rgba(99, 102, 241, 0.07), transparent 45%);
+  }
+
+  /* Стеклянная шапка и панель редактора */
+  header {
+    background: rgba(12, 12, 14, 0.62) !important;
+    backdrop-filter: blur(18px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  [data-theme="light"] header {
+    background: rgba(245, 245, 247, 0.68) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* Карточки, плашка студии, блоки About и Профили */
+  .studio-meta,
+  .game-card,
+  .plugin-list,
+  .about-block,
+  .dev-public-card,
+  .host-panel,
+  .modal-win {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 0 16px rgba(255, 255, 255, 0.02) !important;
+  }
+
+  [data-theme="light"] .studio-meta,
+  [data-theme="light"] .game-card,
+  [data-theme="light"] .plugin-list,
+  [data-theme="light"] .about-block,
+  [data-theme="light"] .dev-public-card,
+  [data-theme="light"] .host-panel,
+  [data-theme="light"] .modal-win {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+
+  .game-card:hover,
+  .dev-public-card:hover {
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  }
+
+  /* Внутренние блоки и характеристики */
+  .specs,
+  .cover-box,
+  .file-input-wrap {
+    background: rgba(0, 0, 0, 0.26) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  [data-theme="light"] .specs,
+  [data-theme="light"] .cover-box,
+  [data-theme="light"] .file-input-wrap {
+    background: rgba(255, 255, 255, 0.45) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+  }
+
+  /* Все кнопочки, фильтры, теги и поля ввода — в стиле жидкого стекла */
+  .btn-secondary,
+  .btn-theme,
+  .btn-dev-badge,
+  .filter-btn,
+  .profile-pill,
+  .search-input,
+  input,
+  textarea,
+  select {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    transition: all 0.2s ease !important;
+  }
+
+  [data-theme="light"] .btn-secondary,
+  [data-theme="light"] .btn-theme,
+  [data-theme="light"] .btn-dev-badge,
+  [data-theme="light"] .filter-btn,
+  [data-theme="light"] .profile-pill,
+  [data-theme="light"] .search-input,
+  [data-theme="light"] input,
+  [data-theme="light"] textarea,
+  [data-theme="light"] select {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.6)) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    box-shadow:
+      0 3px 10px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  }
+
+  .btn-secondary:hover,
+  .btn-theme:hover,
+  .filter-btn:hover,
+  .profile-pill:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05)) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    transform: translateY(-1px);
+  }
+
+  .filter-btn.active {
+    background: rgba(244, 244, 246, 0.92) !important;
+    color: #0c0c0e !important;
+    border-color: #fff !important;
+    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.18), inset 0 1px 0 #fff !important;
+  }
+
+  [data-theme="light"] .filter-btn.active {
+    background: rgba(20, 20, 24, 0.9) !important;
+    color: #fff !important;
+    border-color: #141418 !important;
+  }
+
+  /* Главная красная кнопка «Скачать» — глянцевое красное жидкое стекло */
+  .btn-primary {
+    background: linear-gradient(180deg, rgba(244, 63, 94, 0.88), rgba(225, 29, 72, 0.82)) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 160, 180, 0.35) !important;
+    box-shadow:
+      0 6px 20px rgba(225, 29, 72, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1px 0 rgba(136, 19, 55, 0.5) !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(180deg, rgba(251, 113, 133, 0.94), rgba(225, 29, 72, 0.9)) !important;
+    border-color: rgba(255, 200, 210, 0.55) !important;
+    box-shadow:
+      0 8px 26px rgba(225, 29, 72, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-1px);
+  }
+
+  /* Теги и плашки версий */
+  .tag,
+  .card-ver,
+  .dev-public-badge {
+    background: rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Задний фон модальных окон */
+  .modal-bg {
+    background: rgba(6, 6, 8, 0.65) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+</style>
+<!-- ВКЛАДКА «ДЕВЛОГ / НОВОСТИ» (ПУБЛИКАЦИЯ ТОЛЬКО ДЛЯ DaWrench И 9jekaplay9) -->
+<style>
+  .devlog-feed {
+    display: flex; flex-direction: column; gap: 20px; max-width: 820px; margin: 0 auto;
+  }
+  .devlog-composer {
+    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    backdrop-filter: blur(16px); border: 1px solid rgba(225, 29, 72, 0.45);
+    border-radius: 6px; padding: 22px; margin-bottom: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .devlog-post {
+    background: linear-gradient(145deg, rgba(255,255,255,0.055), rgba(255,255,255,0.015));
+    backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  [data-theme="light"] .devlog-post,
+  [data-theme="light"] .devlog-composer {
+    background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(255,255,255,0.58));
+    border-color: rgba(255,255,255,0.9);
+  }
+  .devlog-post-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .devlog-author-box { display: flex; align-items: center; gap: 10px; }
+  .devlog-ava {
+    width: 34px; height: 34px; border-radius: 6px; object-fit: cover;
+    background: var(--accent); color: #fff; font-family: var(--mono); font-weight: 800;
+    display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+  }
+  .devlog-author-name { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+  .devlog-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); }
+  .devlog-tag {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+    background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .devlog-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+  .devlog-body {
+    color: var(--text-dim); font-size: 0.95rem; line-height: 1.65; white-space: pre-line;
+  }
+  .devlog-img {
+    width: 100%; max-height: 420px; object-fit: cover; border-radius: 5px;
+    margin-top: 16px; border: 1px solid var(--border);
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Добавляем кнопку «Девлог» в верхнюю навигацию
+  const nav = document.querySelector('header .nav');
+  if (nav && !document.getElementById('tab-devlog')) {
+    const btn = document.createElement('button');
+    btn.id = 'tab-devlog';
+    btn.textContent = 'Девлог';
+    btn.onclick = () => setTab('devlog');
+    nav.appendChild(btn);
+  }
+
+  // 2. Создаём секцию #view-devlog
+  const main = document.querySelector('main');
+  if (main && !document.getElementById('view-devlog')) {
+    const sec = document.createElement('section');
+    sec.id = 'view-devlog';
+    sec.className = 'hidden';
+    sec.innerHTML = '<div class="devlog-feed" id="devlogContainer"></div>';
+    main.appendChild(sec);
+  }
+
+  const INITIAL_POSTS = [
+    {
+      id: 'post-1',
+      author: 'DaWrench',
+      tag: 'АНОНС',
+      date: '14.12.2026',
+      title: 'Запуск официального портала MachineGunGames',
+      body: 'Открыли собственный каталог релизов и инструментов. Теперь все актуальные сборки наших игр на RPG Maker MZ и плагины вроде SimpleShooter.js доступны здесь напрямую без ожидания.',
+      image: ''
+    }
+  ];
+
+  let devlogPosts = JSON.parse(localStorage.getItem('mgg_devlog_posts') || 'null') || INITIAL_POSTS;
+
+  async function loadDevlogFromDb() {
+    if (typeof sb !== 'undefined' && sb) {
+      const { data, error } = await sb.from('mgg_devlog').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length) {
+        devlogPosts = data.map(r => ({
+          id: r.id,
+          author: r.author,
+          tag: r.tag || 'НОВОСТИ',
+          date: new Date(r.created_at).toLocaleDateString('ru-RU'),
+          title: r.title,
+          body: r.body,
+          image: r.image_url || ''
+        }));
+        renderDevlog();
+      }
+    }
+  }
+
+  window.renderDevlog = function() {
+    const box = document.getElementById('devlogContainer');
+    if (!box) return;
+
+    const isDev = Boolean(typeof currentDev !== 'undefined' && currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]);
+    const profiles = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+
+    // Форма публикации видна ТОЛЬКО авторизованным DaWrench и 9jekaplay9
+    let composerHtml = '';
+    if (isDev) {
+      const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+      composerHtml = `
+        <div class="devlog-composer">
+          <div style="font-family:var(--mono);font-size:0.82rem;color:var(--accent);margin-bottom:12px;font-weight:700;">
+            DEVLOG // Новый пост от имени ${nick}
+          </div>
+          <div class="form-grid">
+            <div class="form-row-2">
+              <input type="text" id="dlTitle" placeholder="Заголовок новости или патча..." />
+              <select id="dlTag">
+                <option value="В РАЗРАБОТКЕ">Тег: В разработке</option>
+                <option value="ПАТЧНОУТ">Тег: Патчноут</option>
+                <option value="АНОНС">Тег: Анонс</option>
+                <option value="ПЛАГИНЫ">Тег: Плагины MZ</option>
+              </select>
+            </div>
+            <textarea id="dlBody" rows="4" placeholder="Расскажите игрокам, что нового в игре или над чем сейчас работаете..."></textarea>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <label class="file-input-wrap" style="flex:1; padding:8px 12px; font-size:0.82rem;">
+                <input type="file" id="dlImgFile" accept="image/*" style="display:none" onchange="dlPickImg()" />
+                <span id="dlImgName">Прикрепить скриншот (необязательно)</span>
+              </label>
+              <button class="btn-primary" style="flex:0 0 auto; padding:10px 20px;" onclick="dlPublish()">Опубликовать пост</button>
+            </div>
+            <input type="hidden" id="dlImgData" />
+            <div id="dlStatus" class="status-line"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    const postsHtml = devlogPosts.map((post, idx) => {
+      const pInfo = profiles[post.author] || {};
+      const avaHtml = pInfo.avatar
+        ? `<img src="${pInfo.avatar}" class="devlog-ava" alt="${post.author}">`
+        : `<div class="devlog-ava">${(post.author || 'M')[0].toUpperCase()}</div>`;
+
+      return `
+        <article class="devlog-post">
+          <div class="devlog-post-head">
+            <div class="devlog-author-box">
+              ${avaHtml}
+              <div>
+                <div class="devlog-author-name">${post.author}</div>
+                <div class="devlog-meta">${post.date}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="devlog-tag">${post.tag}</span>
+              ${isDev ? `<button class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="dlDelete(${idx})">DEL</button>` : ''}
+            </div>
+          </div>
+          <h3 class="devlog-title">${post.title}</h3>
+          <div class="devlog-body">${post.body}</div>
+          ${post.image ? `<img src="${post.image}" class="devlog-img" alt="Скриншот">` : ''}
+        </article>
+      `;
+    }).join('');
+
+    box.innerHTML = composerHtml + (postsHtml || '<div style="color:var(--text-muted);text-align:center;padding:30px;">Постов пока нет.</div>');
+  };
+
+  window.dlPickImg = function() {
+    const f = document.getElementById('dlImgFile').files[0];
+    if (!f) return;
+    document.getElementById('dlImgName').textContent = f.name;
+    const r = new FileReader();
+    r.onload = () => { document.getElementById('dlImgData').value = r.result; };
+    r.readAsDataURL(f);
+  };
+
+  window.dlPublish = async function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const title = document.getElementById('dlTitle').value.trim();
+    const tag = document.getElementById('dlTag').value;
+    const body = document.getElementById('dlBody').value.trim();
+    const image = document.getElementById('dlImgData').value;
+    const status = document.getElementById('dlStatus');
+
+    if (!title || !body) {
+      status.textContent = 'Заполни заголовок и текст поста.';
+      return;
+    }
+
+    const newPost = {
+      id: 'post-' + Date.now(),
+      author: nick,
+      tag,
+      date: new Date().toLocaleDateString('ru-RU'),
+      title,
+      body,
+      image
+    };
+
+    if (typeof sb !== 'undefined' && sb) {
+      const { error } = await sb.from('mgg_devlog').insert([{
+        author: nick, tag, title, body, image_url: image
+      }]);
+      if (error) {
+        status.textContent = 'Ошибка базы: ' + error.message;
+        return;
+      }
+      loadDevlogFromDb();
+    } else {
+      devlogPosts.unshift(newPost);
+      localStorage.setItem('mgg_devlog_posts', JSON.stringify(devlogPosts));
+      renderDevlog();
+    }
+  };
+
+  window.dlDelete = async function(idx) {
+    if (!currentDev) return;
+    if (!confirm('Удалить этот пост из девлога?')) return;
+    const item = devlogPosts[idx];
+    if (typeof sb !== 'undefined' && sb && typeof item.id === 'number') {
+      await sb.from('mgg_devlog').delete().eq('id', item.id);
+      loadDevlogFromDb();
+    } else {
+      devlogPosts.splice(idx, 1);
+      localStorage.setItem('mgg_devlog_posts', JSON.stringify(devlogPosts));
+      renderDevlog();
+    }
+  };
+
+  // Подключаем вкладку 'devlog' в переключатель вкладок
+  const prevSetTab = window.setTab;
+  window.setTab = function(tab) {
+    ['games', 'plugins', 'about', 'profiles', 'devlog'].forEach(t => {
+      const v = document.getElementById('view-' + t);
+      const b = document.getElementById('tab-' + t);
+if (v) v.classList.toggle('hidden', t !== tab);
+if (b) b.classList.toggle('active', t === tab);
+});
+if (tab === 'devlog') renderDevlog();
+if (tab === 'profiles' && typeof renderPublicProfiles === 'function') renderPublicProfiles();
+if (tab === 'plugins' && typeof renderPlugins === 'function') renderPlugins();
+};
+// Обновляем девлог при входе/выходе разработчика
+const prevSync = window.syncDevUI;
+window.syncDevUI = function() {
+if (prevSync) prevSync();
+renderDevlog();
+};
+renderDevlog();
+loadDevlogFromDb();
+})();
+</script>
+<!-- ФИКС-ПАТЧ: ЧИСТАЯ «ЛЕНТА» И «ПРОФИЛИ» -->
+<style>
+  .feed-wrap { display: flex; flex-direction: column; gap: 20px; max-width: 820px; margin: 0 auto; }
+  .feed-composer, .feed-post {
+    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px; padding: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .feed-composer { border-color: rgba(225, 29, 72, 0.5); }
+  [data-theme="light"] .feed-composer, [data-theme="light"] .feed-post {
+    background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(255,255,255,0.6));
+    border-color: rgba(255,255,255,0.9);
+  }
+  .feed-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .feed-ava { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: var(--accent); color: #fff; font-family: var(--mono); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .feed-tag { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); background: rgba(225,29,72,0.12); border: 1px solid rgba(225,29,72,0.3); padding: 3px 8px; border-radius: 4px; }
+  .feed-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 5px; margin-top: 14px; border: 1px solid var(--border); }
+</style>
+
+<script>
+(function() {
+  const nav = document.querySelector('header .nav');
+  const main = document.querySelector('main');
+
+  // Убираем дубликаты вкладок, если они появились
+  ['tab-devlog', 'tab-feed', 'tab-profiles'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // Добавляем кнопки «Профили» и «Лента» в шапку
+  const btnProf = document.createElement('button');
+  btnProf.id = 'tab-profiles';
+  btnProf.textContent = 'Профили';
+  btnProf.onclick = function() { setTab('profiles'); };
+  nav.appendChild(btnProf);
+
+  const btnFeed = document.createElement('button');
+  btnFeed.id = 'tab-feed';
+  btnFeed.textContent = 'Лента';
+  btnFeed.onclick = function() { setTab('feed'); };
+  nav.appendChild(btnFeed);
+
+  // Создаём контейнер Ленты
+  if (!document.getElementById('view-feed')) {
+    const sec = document.createElement('section');
+    sec.id = 'view-feed';
+    sec.className = 'hidden';
+    sec.innerHTML = '<div class="feed-wrap" id="mggFeedBox"></div>';
+    main.appendChild(sec);
+  }
+
+  // Создаём контейнер Профилей
+  if (!document.getElementById('view-profiles')) {
+    const secP = document.createElement('section');
+    secP.id = 'view-profiles';
+    secP.className = 'hidden';
+    secP.innerHTML = '<div class="profiles-showcase" id="mggProfBox"></div>';
+    main.appendChild(secP);
+  }
+
+  let posts = JSON.parse(localStorage.getItem('mgg_devlog_posts') || 'null') || [
+    { id: '1', author: 'DaWrench', tag: 'АНОНС', date: '14.12.2026', title: 'Запуск портала MachineGunGames', body: 'Официальный каталог игр и плагинов на RPG Maker MZ открыт.', image: '' }
+  ];
+
+  window.renderFeed = function() {
+    const box = document.getElementById('mggFeedBox');
+    if (!box) return;
+    const isDev = Boolean(typeof currentDev !== 'undefined' && currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]);
+    const profiles = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+
+    let form = '';
+    if (isDev) {
+      const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+      form = '<div class="feed-composer">' +
+        '<div style="font-family:var(--mono);font-size:0.82rem;color:var(--accent);margin-bottom:12px;font-weight:700;">ЛЕНТА // Новый пост от ' + nick + '</div>' +
+        '<div class="form-grid">' +
+          '<div class="form-row-2"><input type="text" id="mggFdT" placeholder="Заголовок..." />' +
+          '<select id="mggFdTag"><option value="В РАЗРАБОТКЕ">В разработке</option><option value="ПАТЧНОУТ">Патчноут</option><option value="АНОНС">Анонс</option></select></div>' +
+          '<textarea id="mggFdB" rows="3" placeholder="Текст новости..."></textarea>' +
+          '<div style="display:flex;gap:10px;align-items:center;">' +
+            '<label class="file-input-wrap" style="flex:1;padding:8px 12px;font-size:0.82rem;"><input type="file" id="mggFdF" accept="image/*" style="display:none" onchange="mggFdImg()" /><span id="mggFdFN">Скриншот (необязательно)</span></label>' +
+            '<button class="btn-primary" style="flex:0 0 auto;padding:10px 20px;" onclick="mggFdPub()">Опубликовать</button>' +
+          '</div>' +
+          '<input type="hidden" id="mggFdData" />' +
+        '</div></div>';
+    }
+
+    const html = posts.map(function(p, i) {
+      const info = profiles[p.author] || {};
+      const ava = info.avatar ? '<img src="' + info.avatar + '" class="feed-ava">' : '<div class="feed-ava">' + (p.author || 'M')[0] + '</div>';
+      const del = isDev ? '<button class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="mggFdDel(' + i + ')">DEL</button>' : '';
+      const img = p.image ? '<img src="' + p.image + '" class="feed-img">' : '';
+      return '<article class="feed-post"><div class="feed-head"><div style="display:flex;align-items:center;gap:10px;">' + ava +
+        '<div><div style="font-weight:700;">' + p.author + '</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--text-muted);">' + p.date + '</div></div></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;"><span class="feed-tag">' + p.tag + '</span>' + del + '</div></div>' +
+        '<h3 style="font-size:1.2rem;font-weight:800;margin-bottom:8px;">' + p.title + '</h3>' +
+        '<div style="color:var(--text-dim);line-height:1.6;white-space:pre-line;">' + p.body + '</div>' + img + '</article>';
+    }).join('');
+
+    box.innerHTML = form + html;
+  };
+
+  window.mggFdImg = function() {
+    const f = document.getElementById('mggFdF').files[0];
+    if (!f) return;
+    document.getElementById('mggFdFN').textContent = f.name;
+    const r = new FileReader();
+    r.onload = function() { document.getElementById('mggFdData').value = r.result; };
+    r.readAsDataURL(f);
+  };
+
+  window.mggFdPub = function() {
+    if (!currentDev) return;
+    const t = document.getElementById('mggFdT').value.trim();
+    const b = document.getElementById('mggFdB').value.trim();
+    if (!t || !b) return;
+    posts.unshift({
+      id: String(Date.now()),
+      author: ALLOWED_DEVS[currentDev.username.toLowerCase()],
+      tag: document.getElementById('mggFdTag').value,
+      date: new Date().toLocaleDateString('ru-RU'),
+      title: t, body: b,
+      image: document.getElementById('mggFdData').value
+    });
+    localStorage.setItem('mgg_devlog_posts', JSON.stringify(posts));
+    renderFeed();
+  };
+
+  window.mggFdDel = function(i) {
+    if (!currentDev || !confirm('Удалить пост?')) return;
+    posts.splice(i, 1);
+    localStorage.setItem('mgg_devlog_posts', JSON.stringify(posts));
+    renderFeed();
+  };
+
+  window.renderProfilesFix = function() {
+    const box = document.getElementById('mggProfBox');
+    if (!box) return;
+    const saved = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+    const defs = {
+      'DaWrench': { username: 'DaWrench', badge: 'LEAD DEV // ОСНОВАТЕЛЬ', role: 'Ведущий разработчик, код, геймдизайн', bio: 'Основатель MachineGunGames.', avatar: '', social: '' },
+      '9jekaplay9': { username: '9jekaplay9', badge: 'CO-DEV // СООСНОВАТЕЛЬ', role: 'Второй разработчик, сценарии и соавтор', bio: 'Сооснователь MachineGunGames.', avatar: '', social: '' }
+    };
+    const isLogged = Boolean(typeof currentDev !== 'undefined' && currentDev);
+
+    box.innerHTML = ['DaWrench', '9jekaplay9'].map(function(nick) {
+      const p = Object.assign({}, defs[nick], saved[nick] || {});
+      const ava = p.avatar ? '<img src="' + p.avatar + '" class="dev-public-ava">' : '<div class="dev-public-ava">' + nick[0] + '</div>';
+      const canEdit = isLogged && currentDev.username.toLowerCase() === nick.toLowerCase();
+      return '<article class="dev-public-card"><div class="dev-public-top">' + ava +
+        '<div><span class="dev-public-badge">' + p.badge + '</span><h3 class="dev-public-name">' + nick + '</h3><div class="dev-public-role">' + p.role + '</div></div></div>' +
+        '<p class="dev-public-bio">' + p.bio + '</p>' +
+        '<div class="dev-public-footer">' +
+          (p.social ? '<a href="' + p.social + '" target="_blank" class="btn-primary" style="flex:0 0 auto;">Ссылка</a>' : '<span style="font-family:var(--mono);font-size:0.78rem;color:var(--text-muted);">MachineGunGames</span>') +
+          (canEdit ? '<button class="btn-secondary" onclick="mggOpenProfileEditor()">Редактировать мой профиль</button>' : '') +
+        '</div></article>';
+    }).join('');
+  };
+
+  window.setTab = function(tab) {
+    ['games', 'plugins', 'about', 'profiles', 'feed'].forEach(function(t) {
+      const v = document.getElementById('view-' + t);
+      const b = document.getElementById('tab-' + t);
+      if (v) v.classList.toggle('hidden', t !== tab);
+      if (b) b.classList.toggle('active', t === tab);
+    });
+    if (tab === 'feed') renderFeed();
+    if (tab === 'profiles') renderProfilesFix();
+  };
+
+  renderFeed();
+  renderProfilesFix();
+})();
+</script>
+<!-- СТРАНИЦА ИГРЫ В СТИЛЕ GAME JOLT + СЧЁТЧИК СКАЧИВАНИЙ -->
+<style>
+  .dl-counter-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 3px 8px; border-radius: 4px; margin-bottom: 12px;
+  }
+
+  /* Широкое модальное окно в стиле Game Jolt */
+  .gj-modal-win {
+    background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px; max-width: 820px; width: 100%; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+  .gj-banner {
+    height: 210px; width: 100%; position: relative;
+    background: linear-gradient(135deg, #1a1016, #131317);
+    border-bottom: 1px solid var(--border); overflow: hidden;
+  }
+  .gj-banner img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .gj-close-btn {
+    position: absolute; top: 14px; right: 14px; z-index: 10;
+    width: 34px; height: 34px; border-radius: 6px;
+    background: rgba(12, 12, 14, 0.75); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15); color: #fff;
+    font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
+  }
+  .gj-close-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+  .gj-header-bar {
+    padding: 0 26px 20px; display: flex; justify-content: space-between;
+    align-items: flex-end; gap: 18px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); position: relative;
+  }
+  .gj-title-group {
+    display: flex; align-items: flex-end; gap: 16px; margin-top: -38px;
+  }
+  .gj-icon {
+    width: 84px; height: 84px; border-radius: 10px; object-fit: cover;
+    background: var(--bg-panel); border: 3px solid var(--bg-card);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; font-size: 1.6rem; color: var(--accent);
+  }
+  .gj-game-title { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+  .gj-studio-sub { font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; }
+
+  .gj-body-grid {
+    display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; padding: 24px 26px;
+  }
+  .gj-media-stage {
+    width: 100%; aspect-ratio: 16 / 9; background: #09090b;
+    border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    margin-bottom: 10px; display: flex; align-items: center; justify-content: center;
+  }
+  .gj-media-stage img, .gj-media-stage iframe {
+    width: 100%; height: 100%; object-fit: cover; border: none; display: block;
+  }
+  .gj-thumbs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+  }
+  .gj-thumb {
+    width: 84px; height: 48px; border-radius: 4px; object-fit: cover; flex-shrink: 0;
+    border: 2px solid transparent; cursor: pointer; opacity: 0.65; transition: 0.15s;
+    background: var(--bg-panel); display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 0.68rem; color: #fff;
+  }
+  .gj-thumb.active, .gj-thumb:hover { opacity: 1; border-color: var(--accent); }
+
+  .gj-side-box {
+    background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+    border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .gj-stat-row {
+    display: flex; justify-content: space-between; font-size: 0.85rem;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .gj-stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  @media (max-width: 760px) {
+    .gj-body-grid { grid-template-columns: 1fr; }
+    .gj-banner { height: 150px; }
+  }
+</style>
+
+<!-- Модальное окно страницы игры в стиле Game Jolt -->
+<div class="modal-bg" id="gjGamePageBg" onclick="if(event.target.id==='gjGamePageBg')this.style.display='none'">
+  <div class="gj-modal-win">
+    <div class="gj-banner" id="gjBannerBox">
+      <button class="gj-close-btn" onclick="document.getElementById('gjGamePageBg').style.display='none'">&times;</button>
+      <img id="gjBannerImg" src="" alt="Banner" style="display:none;" />
+    </div>
+
+    <div class="gj-header-bar">
+      <div class="gj-title-group">
+        <div class="gj-icon" id="gjIconBox">G</div>
+        <div>
+          <h2 class="gj-game-title" id="gjTitle">Название игры</h2>
+          <div class="gj-studio-sub">от MachineGunGames (DaWrench &amp; 9jekaplay9)</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-secondary hidden" id="gjEditPageBtn" onclick="gjOpenPageEditor()">Настроить страницу</button>
+        <a id="gjMainDlBtn" class="btn-primary" style="padding: 11px 22px; font-size: 0.95rem;" href="#" download>
+          Скачать игру
+        </a>
+      </div>
+    </div>
+
+    <div class="gj-body-grid">
+      <div>
+        <div id="gjMediaWrapper">
+          <div class="gj-media-stage" id="gjMediaStage"></div>
+          <div class="gj-thumbs" id="gjThumbsRow"></div>
+        </div>
+        <h4 style="font-size:0.95rem; margin-bottom:8px; color:var(--text);">Об игре</h4>
+        <p id="gjFullDesc" style="color:var(--text-dim); font-size:0.92rem; line-height:1.65; white-space:pre-line;"></p>
+      </div>
+
+      <div>
+        <div class="gj-side-box">
+          <div class="gj-stat-row">
+            <span style="color:var(--text-muted);font-family:var(--mono);">СКАЧИВАНИЙ</span>
+            <strong id="gjDlCount" style="color:var(--accent);font-family:var(--mono);">0</strong>
+          </div>
+          <div class="gj-stat-row">
+            <span style="color:var(--text-muted);font-family:var(--mono);">ВЕРСИЯ</span>
+            <strong id="gjVer">v1.0</strong>
+          </div>
+          <div class="gj-stat-row">
+            <span style="color:var(--text-muted);font-family:var(--mono);">РАЗМЕР</span>
+            <strong id="gjSize">45 МБ</strong>
+          </div>
+          <div class="gj-stat-row">
+            <span style="color:var(--text-muted);font-family:var(--mono);">ПЛАТФОРМА</span>
+            <strong id="gjPlat">Windows</strong>
+          </div>
+          <div class="gj-stat-row">
+            <span style="color:var(--text-muted);font-family:var(--mono);">ДВИЖОК</span>
+            <strong>RPG Maker MZ</strong>
+          </div>
+          <div id="gjTagsBox" style="display:flex; gap:6px; flex-wrap:wrap; padding-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Редактор медиа-страницы игры (для DaWrench и 9jekaplay9) -->
+<div class="modal-bg" id="gjMediaEditorBg" onclick="if(event.target.id==='gjMediaEditorBg')this.style.display='none'">
+  <div class="modal-win" style="max-width: 520px;">
+    <div class="modal-head">
+      <h3>Оформление страницы игры (Game Jolt стиль)</h3>
+      <button class="modal-close" onclick="document.getElementById('gjMediaEditorBg').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="form-grid">
+        <div class="form-row-2">
+          <label class="file-input-wrap" style="padding:8px;font-size:0.78rem;">
+            <input type="file" id="gjeIconFile" accept="image/*" style="display:none" onchange="gjeUpload('gjeIconFile','gjeIconUrl')" />
+            <span>Загрузить Иконку 1:1</span>
+          </label>
+          <label class="file-input-wrap" style="padding:8px;font-size:0.78rem;">
+            <input type="file" id="gjeBannerFile" accept="image/*" style="display:none" onchange="gjeUpload('gjeBannerFile','gjeBannerUrl')" />
+            <span>Загрузить Баннер (шапку)</span>
+          </label>
+        </div>
+        <input type="text" id="gjeIconUrl" placeholder="Ссылка на иконку игры (или загрузи выше)" />
+        <input type="text" id="gjeBannerUrl" placeholder="Ссылка на верхний баннер (или загрузи выше)" />
+        <input type="text" id="gjeTrailer" placeholder="Ссылка на YouTube-трейлер (необязательно)" />
+        <textarea id="gjeScreens" rows="3" placeholder="Ссылки на скриншоты (каждая с новой строки)"></textarea>
+        <label class="file-input-wrap" style="padding:8px;font-size:0.78rem;">
+          <input type="file" id="gjeScreenAddFile" accept="image/*" multiple style="display:none" onchange="gjeAddScreenshots()" />
+          <span>+ Добавить скриншоты с компьютера</span>
+        </label>
+        <button class="btn-primary" onclick="gjSavePageMedia()">Сохранить оформление</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let activeGjIdx = 0;
+
+  function getDlCounts() {
+    return JSON.parse(localStorage.getItem('mgg_dl_counts') || '{}');
+  }
+
+  function getGameMedia() {
+    return JSON.parse(localStorage.getItem('mgg_gj_media') || '{}');
+  }
+
+  // Увеличение счётчика скачиваний
+  window.trackGameDownload = async function(idx) {
+    const p = projects[idx];
+    if (!p) return;
+    const key = p.title;
+    const counts = getDlCounts();
+    counts[key] = (counts[key] || 0) + 1;
+    localStorage.setItem('mgg_dl_counts', JSON.stringify(counts));
+
+    const el = document.getElementById('gjDlCount');
+    if (el) el.textContent = counts[key];
+    renderGames();
+
+    if (typeof sb !== 'undefined' && sb && typeof p.id === 'number') {
+      await sb.from('mgg_games').update({ downloads: counts[key] }).eq('id', p.id);
+    }
+  };
+
+  function getYouTubeEmbed(url) {
+    if (!url) return '';
+    const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+    return m ? 'https://youtube.com' + m[1] : '';
+  }
+
+  // Переопределяем открытие деталей на страницу в стиле Game Jolt
+  window.openByIndex = function(idx) {
+    activeGjIdx = idx;
+    const p = projects[idx];
+    if (!p) return;
+
+    const counts = getDlCounts();
+    const dlTotal = p.downloads || counts[p.title] || 0;
+    const mediaAll = getGameMedia();
+    const media = mediaAll[p.title] || {};
+document.getElementById('gjTitle').textContent = p.title;
+document.getElementById('gjVer').textContent = p.version;
+document.getElementById('gjSize').textContent = p.size;
+document.getElementById('gjPlat').textContent = p.platform;
+document.getElementById('gjDlCount').textContent = dlTotal;
+document.getElementById('gjFullDesc').textContent = p.desc;
+// Баннер
+const bannerImg = document.getElementById('gjBannerImg');
+const bannerSrc = media.banner || p.cover || '';
+if (bannerSrc) {
+bannerImg.src = bannerSrc;
+bannerImg.style.display = 'block';
+} else {
+bannerImg.style.display = 'none';
+}
+// Иконка
+const iconBox = document.getElementById('gjIconBox');
+if (media.icon) {
+iconBox.innerHTML = '';
+} else {
+iconBox.textContent = p.title[0].toUpperCase();
+}
+// Теги
+document.getElementById('gjTagsBox').innerHTML = (p.tags || []).map(function(t) {
+return '' + t + '';
+}).join('');
+// Кнопка скачивания
+const dlBtn = document.getElementById('gjMainDlBtn');
+dlBtn.textContent = 'Скачать (' + p.size + ')';
+if (p.file_url) {
+dlBtn.href = p.file_url;
+dlBtn.onclick = function() { trackGameDownload(idx); };
+} else {
+dlBtn.href = '#';
+dlBtn.onclick = function(e) {
+e.preventDefault();
+trackGameDownload(idx);
+alert('Счётчик +1! Чтобы файл реально скачивался, укажи прямую ссылку на архив в редакторе карточки.');
+};
+}
+// Кнопка настройки для разработчиков
+const isDev = Boolean(typeof currentDev !== 'undefined' && currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]);
+document.getElementById('gjEditPageBtn').classList.toggle('hidden', !isDev);
+// Медиа (трейлер + скриншоты)
+const items = [];
+const ytEmbed = getYouTubeEmbed(media.trailer);
+if (ytEmbed) items.push({ type: 'video', src: ytEmbed });
+(media.screens || []).forEach(function(s) {
+if (s) items.push({ type: 'img', src: s });
+});
+if (!items.length && p.cover) {
+items.push({ type: 'img', src: p.cover });
+}
+const mediaWrap = document.getElementById('gjMediaWrapper');
+const stage = document.getElementById('gjMediaStage');
+const thumbs = document.getElementById('gjThumbsRow');
+if (items.length) {
+mediaWrap.style.display = 'block';
+function showSlide(i) {
+const it = items[i];
+stage.innerHTML = it.type === 'video'
+? ''
+: '';
+thumbs.querySelectorAll('.gj-thumb').forEach(function(el, k) {
+el.classList.toggle('active', k === i);
+});
+}
+thumbs.innerHTML = items.map(function(it, i) {
+return it.type === 'video'
+? '▶ VIDEO'
+: '';
+}).join('');
+thumbs.querySelectorAll('.gj-thumb').forEach(function(el) {
+el.onclick = function() { showSlide(Number(el.getAttribute('data-i'))); };
+});
+showSlide(0);
+} else {
+mediaWrap.style.display = 'none';
+}
+document.getElementById('gjGamePageBg').style.display = 'grid';
+};
+window.gjOpenPageEditor = function() {
+const p = projects[activeGjIdx];
+const media = getGameMedia()[p.title] || {};
+document.getElementById('gjeIconUrl').value = media.icon || '';
+document.getElementById('gjeBannerUrl').value = media.banner || '';
+document.getElementById('gjeTrailer').value = media.trailer || '';
+document.getElementById('gjeScreens').value = (media.screens || []).join('\n');
+document.getElementById('gjMediaEditorBg').style.display = 'grid';
+};
+window.gjeUpload = function(fileId, targetId) {
+const f = document.getElementById(fileId).files[0];
+if (!f) return;
+const r = new FileReader();
+r.onload = function() { document.getElementById(targetId).value = r.result; };
+r.readAsDataURL(f);
+};
+window.gjeAddScreenshots = function() {
+const files = Array.from(document.getElementById('gjeScreenAddFile').files || []);
+files.forEach(function(f) {
+const r = new FileReader();
+r.onload = function() {
+const box = document.getElementById('gjeScreens');
+box.value = (box.value ? box.value + '\n' : '') + r.result;
+};
+r.readAsDataURL(f);
+});
+};
+window.gjSavePageMedia = function() {
+const p = projects[activeGjIdx];
+const all = getGameMedia();
+all[p.title] = {
+icon: document.getElementById('gjeIconUrl').value.trim(),
+banner: document.getElementById('gjeBannerUrl').value.trim(),
+trailer: document.getElementById('gjeTrailer').value.trim(),
+screens: document.getElementById('gjeScreens').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean)
+};
+localStorage.setItem('mgg_gj_media', JSON.stringify(all));
+document.getElementById('gjMediaEditorBg').style.display = 'none';
+openByIndex(activeGjIdx);
+};
+// Добавляем счётчик скачиваний на каждую карточку в сетке
+const prevRenderGames = window.renderGames;
+window.renderGames = function() {
+prevRenderGames();
+const counts = getDlCounts();
+document.querySelectorAll('.game-card').forEach(function(card, idx) {
+const titleEl = card.querySelector('.card-title');
+const actionsEl = card.querySelector('.card-actions');
+if (!titleEl || !actionsEl) return;
+const title = titleEl.textContent.trim();
+const pObj = projects.find(function(x) { return x.title === title; });
+const num = (pObj && pObj.downloads) || counts[title] || 0;
+if (!card.querySelector('.dl-counter-badge')) {
+const badge = document.createElement('div');
+badge.className = 'dl-counter-badge';
+badge.innerHTML = '↓ Скачано: ' + num + '';
+actionsEl.parentNode.insertBefore(badge, actionsEl);
+}
+const dlBtn = actionsEl.querySelector('.btn-primary');
+if (dlBtn) {
+const realIdx = projects.indexOf(pObj);
+dlBtn.addEventListener('click', function() {
+if (realIdx !== -1) trackGameDownload(realIdx);
+});
+}
+});
+};
+renderGames();
+})();
+<!-- ПРЯМЫЕ ССЫЛКИ НА КАЖДУЮ ИГРУ (#slug) -->
+<script>
+(function() {
+  // Перевод названия игры в аккуратную ссылку (например: "Guilty Toilet" -> "guilty-toilet")
+  function makeGameSlug(title) {
+    const map = {
+      'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y',
+      'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f',
+      'х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'
+    };
+    return String(title || '').toLowerCase().split('').map(function(ch) {
+      return map[ch] !== undefined ? map[ch] : ch;
+    }).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
+  }
+
+  window.copyDirectGameLink = function(title, btnEl) {
+    const slug = makeGameSlug(title);
+    const baseUrl = window.location.href.split('#')[0];
+    const fullUrl = baseUrl + '#' + slug;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(fullUrl);
+    } else {
+      const inp = document.createElement('input');
+      inp.value = fullUrl;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+    }
+
+    history.replaceState(null, '', '#' + slug);
+
+    if (btnEl) {
+      const oldText = btnEl.textContent;
+      btnEl.textContent = 'Скопировано!';
+      btnEl.style.borderColor = '#10b981';
+      btnEl.style.color = '#6ee7b7';
+      setTimeout(function() {
+        btnEl.textContent = oldText;
+        btnEl.style.borderColor = '';
+        btnEl.style.color = '';
+      }, 1800);
+    }
+  };
+
+  // Добавляем кнопку «Ссылка» на каждую карточку игры
+  const prevRenderForLinks = window.renderGames;
+  window.renderGames = function() {
+    prevRenderForLinks();
+    document.querySelectorAll('.game-card').forEach(function(card) {
+      const titleEl = card.querySelector('.card-title');
+      const actionsEl = card.querySelector('.card-actions');
+      if (!titleEl || !actionsEl || actionsEl.querySelector('.btn-share-game')) return;
+
+      const gameTitle = titleEl.textContent.trim();
+      const shareBtn = document.createElement('button');
+      shareBtn.className = 'btn-secondary btn-share-game';
+      shareBtn.title = 'Скопировать прямую ссылку на эту игру';
+      shareBtn.textContent = 'Ссылка';
+      shareBtn.onclick = function() {
+        copyDirectGameLink(gameTitle, shareBtn);
+      };
+
+      const delBtn = actionsEl.querySelector('.btn-danger');
+      if (delBtn) {
+        actionsEl.insertBefore(shareBtn, delBtn);
+      } else {
+        actionsEl.appendChild(shareBtn);
+      }
+    });
+  };
+
+  // Автоматически открываем игру, если человек зашёл по прямой ссылке (#guilty-toilet)
+  function checkGameHashOnLoad() {
+    const hash = decodeURIComponent(window.location.hash.replace(/^#/, '')).toLowerCase().trim();
+    if (!hash || hash === 'dev') return;
+
+    const foundIdx = projects.findIndex(function(p) {
+      return makeGameSlug(p.title) === hash || p.title.toLowerCase() === hash;
+    });
+
+    if (foundIdx !== -1 && typeof window.openByIndex === 'function') {
+      if (typeof window.setTab === 'function') window.setTab('games');
+      window.openByIndex(foundIdx);
+    }
+  }
+
+  // Очищаем хеш при закрытии окна игры
+  const gjBg = document.getElementById('gjGamePageBg');
+  if (gjBg) {
+    const observer = new MutationObserver(function() {
+      if (gjBg.style.display === 'none' && window.location.hash && window.location.hash !== '#dev') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+    observer.observe(gjBg, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  window.addEventListener('hashchange', checkGameHashOnLoad);
+  renderGames();
+  setTimeout(checkGameHashOnLoad, 350);
+})();
+</script>
+<!-- МОБИЛЬНЫЙ ВХОД (5 ТАПОВ ПО ЛОГОТИПУ) И АДАПТАЦИЯ ПОД ТЕЛЕФОН -->
+<style>
+  @media (max-width: 640px) {
+    .topbar {
+      flex-wrap: wrap;
+      height: auto !important;
+      padding: 10px 0 !important;
+      gap: 10px !important;
+    }
+    .nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      gap: 18px !important;
+      padding-bottom: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav button {
+      padding: 10px 0 !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .gj-title-group {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: -42px;
+    }
+    .gj-header-bar {
+      padding: 0 16px 16px !important;
+    }
+    .gj-body-grid {
+      padding: 16px !important;
+    }
+    .profiles-showcase, .games-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  let logoTapCount = 0;
+  let logoTapTimer = null;
+  const logoEl = document.querySelector('header .logo');
+
+  if (logoEl) {
+    logoEl.addEventListener('click', function() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(function() {
+        logoTapCount = 0;
+      }, 1500);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        if (typeof currentDev !== 'undefined' && currentDev) {
+          if (typeof toggleHostPanel === 'function') toggleHostPanel();
+        } else if (typeof openAuthModal === 'function') {
+          openAuthModal();
+        }
+      }
+    });
+  }
+})();
+</script>
+<!-- ФИНАЛЬНАЯ ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ С SUPABASE -->
+<script>
+(function() {
+  if (typeof sb === 'undefined' || !sb) return;
+
+  async function pullAllFromSupabase() {
+    // 1. Синхронизация игр + оформление Game Jolt + счётчики
+    const { data: gRows } = await sb.from('mgg_games').select('*').order('created_at', { ascending: false });
+    if (gRows && gRows.length) {
+      const mediaCache = JSON.parse(localStorage.getItem('mgg_gj_media') || '{}');
+      const dlCache = JSON.parse(localStorage.getItem('mgg_dl_counts') || '{}');
+
+      projects = gRows.map(function(row, i) {
+        if (row.icon_url || row.banner_url || row.trailer_url || row.screenshots) {
+          mediaCache[row.title] = {
+            icon: row.icon_url || '',
+            banner: row.banner_url || '',
+            trailer: row.trailer_url || '',
+            screens: row.screenshots ? row.screenshots.split('\n').filter(Boolean) : []
+          };
+        }
+        if (row.downloads) {
+          dlCache[row.title] = row.downloads;
+        }
+        return {
+          id: row.id,
+          code: 'MGG-' + String(gRows.length - i).padStart(2, '0'),
+          title: row.title,
+          version: row.version || 'v1.0',
+          size: row.file_size || 'ZIP',
+          category: row.category || 'quest',
+          mobile: (row.platform || '').toLowerCase().includes('android'),
+          cover: row.cover_url || '',
+          file_url: row.file_url || '',
+          platform: row.platform || 'Windows',
+          tags: row.tags ? row.tags.split(',').map(function(s) { return s.trim(); }) : ['RPG Maker MZ'],
+          desc: row.description || '',
+          downloads: row.downloads || 0
+        };
+      });
+
+      localStorage.setItem('mgg_gj_media', JSON.stringify(mediaCache));
+      localStorage.setItem('mgg_dl_counts', JSON.stringify(dlCache));
+      if (typeof window.renderGames === 'function') window.renderGames();
+    }
+
+    // 2. Синхронизация постов «Ленты»
+    const { data: fRows } = await sb.from('mgg_devlog').select('*').order('created_at', { ascending: false });
+    if (fRows && fRows.length) {
+      const mappedFeed = fRows.map(function(r) {
+        return {
+          id: r.id,
+          author: r.author,
+          tag: r.tag || 'НОВОСТИ',
+          date: new Date(r.created_at).toLocaleDateString('ru-RU'),
+          title: r.title,
+          body: r.body,
+          image: r.image_url || ''
+        };
+      });
+      localStorage.setItem('mgg_devlog_posts', JSON.stringify(mappedFeed));
+      if (typeof window.renderFeed === 'function') window.renderFeed();
+    }
+
+    // 3. Синхронизация профилей DaWrench и 9jekaplay9
+    const { data: dRows } = await sb.from('mgg_devs').select('*');
+    if (dRows && dRows.length) {
+      const pCache = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+      dRows.forEach(function(d) {
+        pCache[d.username] = Object.assign({}, pCache[d.username] || {}, {
+          username: d.username,
+          role: d.role || (pCache[d.username] && pCache[d.username].role) || '',
+          bio: d.bio || (pCache[d.username] && pCache[d.username].bio) || '',
+          avatar: d.avatar_url || (pCache[d.username] && pCache[d.username].avatar) || '',
+          social: d.social_url || (pCache[d.username] && pCache[d.username].social) || ''
+        });
+      });
+      localStorage.setItem('mgg_dev_profiles', JSON.stringify(pCache));
+      if (typeof window.renderProfilesFix === 'function') window.renderProfilesFix();
+      if (typeof window.syncDevUI === 'function') window.syncDevUI();
+    }
+  }
+
+  // Сохранение оформления Game Jolt (иконка, баннер, трейлер, скриншоты) в Supabase
+  const origGjSave = window.gjSavePageMedia;
+  window.gjSavePageMedia = async function() {
+    if (origGjSave) origGjSave();
+    const titleEl = document.getElementById('gjTitle');
+    if (!titleEl) return;
+    const title = titleEl.textContent.trim();
+    const media = (JSON.parse(localStorage.getItem('mgg_gj_media') || '{}'))[title] || {};
+
+    await sb.from('mgg_games').update({
+      icon_url: media.icon || '',
+      banner_url: media.banner || '',
+      trailer_url: media.trailer || '',
+      screenshots: (media.screens || []).join('\n')
+    }).eq('title', title);
+  };
+
+  // Публикация и удаление постов в «Ленте» через Supabase
+  window.mggFdPub = async function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const title = document.getElementById('mggFdT').value.trim();
+    const body = document.getElementById('mggFdB').value.trim();
+    const tag = document.getElementById('mggFdTag').value;
+    const image = document.getElementById('mggFdData').value;
+    if (!title || !body) return;
+
+    const { error } = await sb.from('mgg_devlog').insert([{
+      author: nick, tag: tag, title: title, body: body, image_url: image
+    }]);
+    if (error) {
+      alert('Ошибка Supabase: ' + error.message);
+      return;
+    }
+    await pullAllFromSupabase();
+  };
+
+  window.mggFdDel = async function(i) {
+    if (!currentDev || !confirm('Удалить пост из облака?')) return;
+    const list = JSON.parse(localStorage.getItem('mgg_devlog_posts') || '[]');
+    const item = list[i];
+    if (item && typeof item.id === 'number') {
+      await sb.from('mgg_devlog').delete().eq('id', item.id);
+      await pullAllFromSupabase();
+    }
+  };
+
+  pullAllFromSupabase();
+})();
+</script>
+</body>
+</html>
