@@ -3954,5 +3954,115 @@ if (idx !== -1) openByIndex(idx);
 }
 })();
 </script>
+<!-- ПОДДЕРЖКА ВНЕШНИХ ССЫЛОК ДЛЯ БОЛЬШИХ ИГР (>50 МБ) В HOST-ПАНЕЛИ -->
+<script>
+(function() {
+  const formGrid = document.querySelector('#hostPanel .form-grid');
+  const statusLine = document.getElementById('uploadStatus');
+  if (!formGrid || !statusLine) return;
+
+  // Добавляем строку с полями для внешней ссылки и ручного размера
+  const extRow = document.createElement('div');
+  extRow.className = 'form-row-2';
+  extRow.innerHTML = `
+    <input type="text" id="fExtUrl" placeholder="Или прямая ссылка на архив (GitHub / Яндекс / Google Диск)" />
+    <input type="text" id="fExtSize" placeholder="Размер файла (например: 473.2 МБ)" />
+  `;
+  formGrid.insertBefore(extRow, statusLine.previousElementSibling);
+
+  // Переопределяем функцию публикации с поддержкой внешней ссылки
+  window.publishBuild = async function() {
+    if (!currentDev) return;
+
+    const title = document.getElementById('fTitle').value.trim();
+    const version = document.getElementById('fVer').value.trim() || 'v1.0';
+    const platform = document.getElementById('fPlat').value.trim() || 'Windows';
+    const category = document.getElementById('fCat').value;
+    const tagsRaw = document.getElementById('fTags').value.trim();
+    const desc = document.getElementById('fDesc').value.trim() || 'Релиз студии MachineGunGames.';
+    const zipFile = document.getElementById('fZip').files[0];
+    const imgFile = document.getElementById('fImg').files[0];
+    const extUrl = document.getElementById('fExtUrl').value.trim();
+    const extSize = document.getElementById('fExtSize').value.trim();
+    const statusEl = document.getElementById('uploadStatus');
+    const btn = document.getElementById('publishBtn');
+
+    if (!title) {
+      statusEl.textContent = 'Укажите название игры.';
+      return;
+    }
+
+    if (zipFile && zipFile.size > 50 * 1024 * 1024 && !extUrl) {
+      statusEl.textContent = 'Файл больше 50 МБ! Залейте его на GitHub Releases или Диск и вставьте ссылку в поле выше.';
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.textContent = 'Публикация в базу...';
+
+    const catLabels = { quest: 'Квест', horror: 'Хоррор / Юмор', action: 'Экшен' };
+    const tagsList = tagsRaw ? tagsRaw.split(',').map(s => s.trim()) : [catLabels[category], 'RPG Maker MZ'];
+
+    if (sb && (zipFile || extUrl)) {
+      let finalFileUrl = extUrl;
+      let sizeStr = extSize || 'ZIP';
+
+      // Если загружаем небольшой файл напрямую в Supabase
+      if (!extUrl && zipFile) {
+        const zipExt = zipFile.name.split('.').pop();
+        const zipName = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${zipExt}`;
+        sizeStr = `${(zipFile.size / (1024 * 1024)).toFixed(1)} МБ`;
+
+        const { error: upErr } = await sb.storage.from('games').upload(zipName, zipFile);
+        if (upErr) {
+          statusEl.textContent = 'Ошибка загрузки архива: ' + upErr.message;
+          btn.disabled = false;
+          return;
+        }
+        finalFileUrl = sb.storage.from('games').getPublicUrl(zipName).data.publicUrl;
+      }
+
+      // Загружаем обложку (она обычно 1-3 МБ, поэтому проходит в Supabase без проблем)
+      let coverUrl = '';
+      if (imgFile) {
+        const imgExt = imgFile.name.split('.').pop();
+        const imgName = `cover_${Date.now()}.${imgExt}`;
+        const { error: imgErr } = await sb.storage.from('games').upload(imgName, imgFile);
+        if (!imgErr) {
+          coverUrl = sb.storage.from('games').getPublicUrl(imgName).data.publicUrl;
+        }
+      }
+
+      const { error: dbErr } = await sb.from('mgg_games').insert([{
+        title,
+        version,
+        platform,
+        category,
+        tags: tagsList.join(', '),
+        description: desc,
+        file_url: finalFileUrl,
+        file_size: sizeStr,
+        cover_url: coverUrl,
+        author: currentDev.username
+      }]);
+
+      if (dbErr) {
+        statusEl.textContent = 'Ошибка записи в базу: ' + dbErr.message;
+        btn.disabled = false;
+        return;
+      }
+
+      statusEl.textContent = 'Успешно опубликовано!';
+      btn.disabled = false;
+      document.getElementById('fExtUrl').value = '';
+      document.getElementById('fExtSize').value = '';
+      if (typeof loadProjects === 'function') loadProjects();
+    } else {
+      statusEl.textContent = 'Выберите файл до 50 МБ или вставьте прямую ссылку.';
+      btn.disabled = false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
