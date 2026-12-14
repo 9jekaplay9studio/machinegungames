@@ -4064,5 +4064,67 @@ if (idx !== -1) openByIndex(idx);
   };
 })();
 </script>
+<script>
+(function() {
+  const grid = document.querySelector('#hostPanel .form-grid');
+  const status = document.getElementById('uploadStatus');
+  if (!grid || !status) return;
+
+  const row = document.createElement('div');
+  row.className = 'form-row-2';
+  row.innerHTML = `
+    <input type="text" id="fExtUrl" placeholder="Прямая ссылка из GitHub Releases" />
+    <input type="text" id="fExtSize" placeholder="Размер (например: 473.2 МБ)" />
+  `;
+  grid.insertBefore(row, status.previousElementSibling);
+
+  window.publishBuild = async function() {
+    if (!currentDev) return;
+    const title = document.getElementById('fTitle').value.trim();
+    const version = document.getElementById('fVer').value.trim() || 'v1.0';
+    const platform = document.getElementById('fPlat').value.trim() || 'Windows';
+    const category = document.getElementById('fCat').value;
+    const tagsRaw = document.getElementById('fTags').value.trim();
+    const desc = document.getElementById('fDesc').value.trim() || 'Релиз студии MachineGunGames.';
+    const imgFile = document.getElementById('fImg').files[0];
+    const extUrl = document.getElementById('fExtUrl').value.trim();
+    const extSize = document.getElementById('fExtSize').value.trim() || '473.2 МБ';
+    const btn = document.getElementById('publishBtn');
+
+    if (!title || !extUrl) {
+      status.textContent = 'Напишите название игры и вставьте ссылку с GitHub!';
+      return;
+    }
+
+    btn.disabled = true;
+    status.textContent = 'Публикуем...';
+
+    let coverUrl = '';
+    if (sb && imgFile) {
+      const imgName = `cover_${Date.now()}.${imgFile.name.split('.').pop()}`;
+      const { error } = await sb.storage.from('games').upload(imgName, imgFile);
+      if (!error) coverUrl = sb.storage.from('games').getPublicUrl(imgName).data.publicUrl;
+    }
+
+    const { error } = await sb.from('mgg_games').insert([{
+      title, version, platform, category,
+      tags: tagsRaw || 'RPG Maker MZ, Windows',
+      description: desc,
+      file_url: extUrl,
+      file_size: extSize,
+      cover_url: coverUrl,
+      author: currentDev.username
+    }]);
+
+    btn.disabled = false;
+    if (error) {
+      status.textContent = 'Ошибка: ' + error.message;
+    } else {
+      status.textContent = 'Готово! Игра опубликована.';
+      if (typeof loadProjects === 'function') loadProjects();
+    }
+  };
+})();
+</script>
 </body>
 </html>
