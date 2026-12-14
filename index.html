@@ -3662,5 +3662,297 @@ renderGames();
   pullAllFromSupabase();
 })();
 </script>
+<!-- ЕДИНЫЙ РЕМОНТНЫЙ ПАТЧ ДЛЯ ВСЕХ МОДУЛЕЙ (ЛЕНТА, ПРОФИЛИ, GAME JOLT, ПРЯМЫЕ ССЫЛКИ) -->
+<script>
+(function() {
+  // 1. Чистая публикация и удаление постов в «Ленте»
+  window.mggFdPub = async function() {
+    if (typeof currentDev === 'undefined' || !currentDev) {
+      alert('Сначала войди в аккаунт разработчика.');
+      return;
+    }
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const titleEl = document.getElementById('mggFdT');
+    const bodyEl = document.getElementById('mggFdB');
+    const tagEl = document.getElementById('mggFdTag');
+    const imgEl = document.getElementById('mggFdData');
+
+    const title = titleEl ? titleEl.value.trim() : '';
+    const body = bodyEl ? bodyEl.value.trim() : '';
+    const tag = tagEl ? tagEl.value : 'НОВОСТИ';
+    const image = imgEl ? imgEl.value : '';
+
+    if (!title || !body) {
+      alert('Заполни заголовок и текст поста!');
+      return;
+    }
+
+    if (typeof sb !== 'undefined' && sb) {
+      const { error } = await sb.from('mgg_devlog').insert([{
+        author: nick, tag: tag, title: title, body: body, image_url: image
+      }]);
+      if (error) {
+        alert('Ошибка Supabase: ' + error.message);
+        return;
+      }
+      const { data: rows } = await sb.from('mgg_devlog').select('*').order('created_at', { ascending: false });
+      if (rows) {
+        localStorage.setItem('mgg_devlog_posts', JSON.stringify(rows.map(function(r) {
+          return {
+            id: r.id, author: r.author, tag: r.tag || 'НОВОСТИ',
+            date: new Date(r.created_at).toLocaleDateString('ru-RU'),
+            title: r.title, body: r.body, image: r.image_url || ''
+          };
+        })));
+      }
+    } else {
+      const list = JSON.parse(localStorage.getItem('mgg_devlog_posts') || '[]');
+      list.unshift({
+        id: String(Date.now()), author: nick, tag: tag,
+        date: new Date().toLocaleDateString('ru-RU'), title: title, body: body, image: image
+      });
+      localStorage.setItem('mgg_devlog_posts', JSON.stringify(list));
+    }
+    if (typeof window.renderFeed === 'function') window.renderFeed();
+  };
+
+  window.mggFdDel = async function(i) {
+    if (!currentDev || !confirm('Удалить пост?')) return;
+    const list = JSON.parse(localStorage.getItem('mgg_devlog_posts') || '[]');
+    const item = list[i];
+    if (typeof sb !== 'undefined' && sb && item && typeof item.id === 'number') {
+      await sb.from('mgg_devlog').delete().eq('id', item.id);
+      const { data: rows } = await sb.from('mgg_devlog').select('*').order('created_at', { ascending: false });
+      if (rows) {
+        localStorage.setItem('mgg_devlog_posts', JSON.stringify(rows.map(function(r) {
+          return {
+            id: r.id, author: r.author, tag: r.tag || 'НОВОСТИ',
+            date: new Date(r.created_at).toLocaleDateString('ru-RU'),
+            title: r.title, body: r.body, image: r.image_url || ''
+          };
+        })));
+      }
+    } else {
+      list.splice(i, 1);
+      localStorage.setItem('mgg_devlog_posts', JSON.stringify(list));
+    }
+    if (typeof window.renderFeed === 'function') window.renderFeed();
+  };
+
+  // 2. Починка окна редактирования профиля
+  window.mggOpenProfileEditor = function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const saved = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+    const p = saved[nick] || { role: '', bio: '', avatar: '', social: '' };
+    document.getElementById('mggPeTitle').textContent = 'Профиль // ' + nick;
+    document.getElementById('mggPeAvaUrl').value = p.avatar || '';
+    document.getElementById('mggPeRole').value = p.role || '';
+    document.getElementById('mggPeBio').value = p.bio || '';
+    document.getElementById('mggPeSocial').value = p.social || '';
+    document.getElementById('mggPeStatus').textContent = '';
+    const box = document.getElementById('mggPeAvaBox');
+    box.innerHTML = p.avatar ? '<img src="' + p.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:7px;">' : nick[0].toUpperCase();
+    document.getElementById('mggProfileEditBg').style.display = 'grid';
+  };
+
+  window.mggSaveProfile = async function() {
+    if (!currentDev) return;
+    const nick = ALLOWED_DEVS[currentDev.username.toLowerCase()];
+    const all = JSON.parse(localStorage.getItem('mgg_dev_profiles') || '{}');
+    all[nick] = Object.assign({}, all[nick] || {}, {
+      username: nick,
+      avatar: document.getElementById('mggPeAvaUrl').value.trim(),
+      role: document.getElementById('mggPeRole').value.trim(),
+      bio: document.getElementById('mggPeBio').value.trim(),
+      social: document.getElementById('mggPeSocial').value.trim()
+    });
+    localStorage.setItem('mgg_dev_profiles', JSON.stringify(all));
+
+    if (typeof sb !== 'undefined' && sb) {
+      await sb.from('mgg_devs').update({
+        role: all[nick].role,
+        bio: all[nick].bio,
+        avatar_url: all[nick].avatar,
+        social_url: all[nick].social
+      }).eq('username', nick);
+    }
+    document.getElementById('mggPeStatus').textContent = 'Сохранено!';
+    if (typeof window.renderProfilesFix === 'function') window.renderProfilesFix();
+    if (typeof window.syncDevUI === 'function') window.syncDevUI();
+  };
+
+  // 3. Починка окна игры в стиле Game Jolt (иконки, видео, скриншоты, теги)
+  let gjCurrentIdx = 0;
+  function getYtUrl(url) {
+    if (!url) return '';
+    const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+    return m ? 'https://youtube.com' + m[1] : '';
+  }
+
+  window.openByIndex = function(idx) {
+    gjCurrentIdx = idx;
+    const p = projects[idx];
+    if (!p) return;
+    const counts = JSON.parse(localStorage.getItem('mgg_dl_counts') || '{}');
+    const media = (JSON.parse(localStorage.getItem('mgg_gj_media') || '{}'))[p.title] || {};
+
+    document.getElementById('gjTitle').textContent = p.title;
+    document.getElementById('gjVer').textContent = p.version;
+    document.getElementById('gjSize').textContent = p.size;
+    document.getElementById('gjPlat').textContent = p.platform;
+    document.getElementById('gjDlCount').textContent = p.downloads || counts[p.title] || 0;
+    document.getElementById('gjFullDesc').textContent = p.desc;
+
+    const bannerImg = document.getElementById('gjBannerImg');
+    const bSrc = media.banner || p.cover || '';
+    if (bSrc) { bannerImg.src = bSrc; bannerImg.style.display = 'block'; }
+    else { bannerImg.style.display = 'none'; }
+
+    const iconBox = document.getElementById('gjIconBox');
+    iconBox.innerHTML = media.icon
+      ? '<img src="' + media.icon + '" style="width:100%;height:100%;object-fit:cover;border-radius:7px;">'
+      : p.title[0].toUpperCase();
+
+    document.getElementById('gjTagsBox').innerHTML = (p.tags || []).map(function(t) {
+      return '<span class="tag">' + t + '</span>';
+    }).join('');
+
+    const dlBtn = document.getElementById('gjMainDlBtn');
+    dlBtn.textContent = 'Скачать (' + p.size + ')';
+    if (p.file_url) {
+      dlBtn.href = p.file_url;
+      dlBtn.onclick = function() { if (window.trackGameDownload) trackGameDownload(idx); };
+    } else {
+      dlBtn.href = '#';
+      dlBtn.onclick = function(e) {
+        e.preventDefault();
+        if (window.trackGameDownload) trackGameDownload(idx);
+        alert('Счётчик +1! Укажи прямую ссылку на файл в редакторе карточки.');
+      };
+    }
+
+    const isDev = Boolean(typeof currentDev !== 'undefined' && currentDev && ALLOWED_DEVS[currentDev.username.toLowerCase()]);
+    document.getElementById('gjEditPageBtn').classList.toggle('hidden', !isDev);
+
+    const items = [];
+    const yt = getYtUrl(media.trailer);
+    if (yt) items.push({ type: 'video', src: yt });
+    (media.screens || []).forEach(function(s) { if (s) items.push({ type: 'img', src: s }); });
+    if (!items.length && p.cover) items.push({ type: 'img', src: p.cover });
+
+    const wrap = document.getElementById('gjMediaWrapper');
+    const stage = document.getElementById('gjMediaStage');
+    const thumbs = document.getElementById('gjThumbsRow');
+
+    if (items.length) {
+      wrap.style.display = 'block';
+      function showMedia(i) {
+        const it = items[i];
+        stage.innerHTML = it.type === 'video'
+          ? '<iframe src="' + it.src + '" allowfullscreen></iframe>'
+          : '<img src="' + it.src + '" alt="Screenshot">';
+        thumbs.querySelectorAll('.gj-thumb').forEach(function(el, k) { el.classList.toggle('active', k === i); });
+      }
+      thumbs.innerHTML = items.map(function(it, i) {
+        return it.type === 'video'
+          ? '<div class="gj-thumb" data-i="' + i + '">&#9654; VIDEO</div>'
+          : '<img class="gj-thumb" data-i="' + i + '" src="' + it.src + '">';
+      }).join('');
+      thumbs.querySelectorAll('.gj-thumb').forEach(function(el) {
+        el.onclick = function() { showMedia(Number(el.getAttribute('data-i'))); };
+      });
+      showMedia(0);
+    } else {
+      wrap.style.display = 'none';
+    }
+
+    document.getElementById('gjGamePageBg').style.display = 'grid';
+  };
+
+  window.gjOpenPageEditor = function() {
+    const p = projects[gjCurrentIdx];
+    const media = (JSON.parse(localStorage.getItem('mgg_gj_media') || '{}'))[p.title] || {};
+    document.getElementById('gjeIconUrl').value = media.icon || '';
+    document.getElementById('gjeBannerUrl').value = media.banner || '';
+    document.getElementById('gjeTrailer').value = media.trailer || '';
+    document.getElementById('gjeScreens').value = (media.screens || []).join('\n');
+    document.getElementById('gjMediaEditorBg').style.display = 'grid';
+  };
+
+  window.gjSavePageMedia = async function() {
+    const p = projects[gjCurrentIdx];
+    const all = JSON.parse(localStorage.getItem('mgg_gj_media') || '{}');
+    all[p.title] = {
+      icon: document.getElementById('gjeIconUrl').value.trim(),
+      banner: document.getElementById('gjeBannerUrl').value.trim(),
+trailer: document.getElementById('gjeTrailer').value.trim(),
+screens: document.getElementById('gjeScreens').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean)
+};
+localStorage.setItem('mgg_gj_media', JSON.stringify(all));
+document.getElementById('gjMediaEditorBg').style.display = 'none';
+openByIndex(gjCurrentIdx);
+if (typeof sb !== 'undefined' && sb) {
+await sb.from('mgg_games').update({
+icon_url: all[p.title].icon,
+banner_url: all[p.title].banner,
+trailer_url: all[p.title].trailer,
+screenshots: all[p.title].screens.join('\n')
+}).eq('title', p.title);
+}
+};
+// 4. Кнопка «Ссылка» на карточках и автооткрытие по #slug
+function slugify(t) {
+const m = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+return String(t||'').toLowerCase().split('').map(c => m[c] !== undefined ? m[c] : c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'game';
+}
+const baseRender = window.renderGames;
+window.renderGames = function() {
+baseRender();
+document.querySelectorAll('.game-card').forEach(function(card) {
+const titleEl = card.querySelector('.card-title');
+const actionsEl = card.querySelector('.card-actions');
+if (!titleEl || !actionsEl || actionsEl.querySelector('.btn-share-game')) return;
+const t = titleEl.textContent.trim();
+const b = document.createElement('button');
+b.className = 'btn-secondary btn-share-game';
+b.textContent = 'Ссылка';
+b.onclick = function() {
+const url = window.location.href.split('#')[0] + '#' + slugify(t);
+navigator.clipboard && navigator.clipboard.writeText(url);
+b.textContent = 'Скопировано!';
+setTimeout(() => { b.textContent = 'Ссылка'; }, 1500);
+};
+const del = actionsEl.querySelector('.btn-danger');
+if (del) actionsEl.insertBefore(b, del); else actionsEl.appendChild(b);
+});
+};
+// 5. Мобильный вход (5 тапов по логотипу)
+let taps = 0, tapTimer = null;
+const logo = document.querySelector('header .logo');
+if (logo) {
+logo.addEventListener('click', function() {
+taps++;
+clearTimeout(tapTimer);
+tapTimer = setTimeout(() => { taps = 0; }, 1500);
+if (taps >= 5) {
+taps = 0;
+if (typeof currentDev !== 'undefined' && currentDev) toggleHostPanel();
+else openAuthModal();
+}
+});
+}
+// Перерисовка всех починенных модулей при старте
+renderGames();
+if (typeof window.renderFeed === 'function') window.renderFeed();
+if (typeof window.renderProfilesFix === 'function') window.renderProfilesFix();
+if (typeof window.syncDevUI === 'function') window.syncDevUI();
+const h = decodeURIComponent(window.location.hash.replace(/^#/, '')).toLowerCase().trim();
+if (h && h !== 'dev') {
+const idx = projects.findIndex(p => slugify(p.title) === h);
+if (idx !== -1) openByIndex(idx);
+}
+})();
+</script>
 </body>
 </html>
